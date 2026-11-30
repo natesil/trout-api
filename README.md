@@ -2,7 +2,7 @@
 
 An open, read-only API with the stocking history of Connecticut's trout streams and lakes.
 
-CT DEEP publishes only each site's **most recent** stocking date. [trout-data](https://github.com/natesil/trout-data)
+CT DEEP's stocking map shows only each site's **most recent** stocking date. [trout-data](https://github.com/natesil/trout-data)
 saves a copy of DEEP's data every day. This service rebuilds a small warehouse from those copies and treats every
 new date a site shows as a stocking event.
 
