@@ -23,8 +23,12 @@ The service keeps no state of its own: GitHub is the source of truth, and any co
 | `fct_stocking_event` | one site stocked on one date (factless: DEEP publishes no fish counts) |
 | `dim_site` | one row per site version (type 2), including `deep_county` vs. actual `counties` |
 | `bridge_site_town` | site version × town, for sites that span several towns |
-| `dim_town` | 169 CT towns with county (checked against Census 2020) |
+| `dim_town` | 169 CT towns with county |
 | `dim_date` | one row per day, with stocking `season` |
+
+A site's `counties` come from its towns, using Connecticut's eight historical counties (Census 2020, the last
+vintage before planning regions replaced them). DEEP's own value is kept as `deep_county`, and `county_matches_deep`
+flags the sites where the two differ.
 
 `is_baseline` marks dates that were already present the first time a site was seen. Those are its starting state,
 not a change the pipeline saw happen. `is_possible_correction` flags dates that moved backwards or changed within 3 days.
