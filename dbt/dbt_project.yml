@@ -1,0 +1,21 @@
+name: trout
+version: "1.0.0"
+profile: trout
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  trout:
+    +materialized: table
+
+seeds:
+  trout:
+    ct_towns:
+      +column_types: {town_name: varchar, county: varchar}
+    town_aliases:
+      +column_types: {raw_spelling: varchar, town_name: varchar, note: varchar}
+    watershed_basins:
+      +column_types: {code: varchar, basin: varchar}

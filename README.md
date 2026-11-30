@@ -1,0 +1,62 @@
+# trout-api
+
+An open, read-only API with the stocking history of Connecticut's trout streams and lakes.
+
+CT DEEP publishes only each site's **most recent** stocking date. [trout-data](https://github.com/natesil/trout-data)
+saves a copy of DEEP's data every day. This service rebuilds a small warehouse from those copies and treats every
+new date a site shows as a stocking event.
+
+## How it works
+
+1. On startup, and whenever `trout-data` gets a new commit (checked hourly), the service downloads the raw snapshots
+   as a tarball. The repo is public, so no token is needed.
+2. `dbt build` runs over them in DuckDB: staging → intermediate → a Kimball star, followed by data tests. A full
+   rebuild takes a few seconds.
+3. The new database replaces the old one. If a build fails, the previous data keeps serving.
+
+The service keeps no state of its own: GitHub is the source of truth, and any container can rebuild everything.
+
+## Model
+
+| Table | Grain |
+|---|---|
+| `fct_stocking_event` | one site stocked on one date (factless: DEEP publishes no fish counts) |
+| `dim_site` | one row per site version (type 2), including `deep_county` vs. actual `counties` |
+| `bridge_site_town` | site version × town, for sites that span several towns |
+| `dim_town` | 169 CT towns with county (checked against Census 2020) |
+| `dim_date` | one row per day, with stocking `season` |
+
+`is_baseline` marks dates that were already present the first time a site was seen. Those are its starting state,
+not a change the pipeline saw happen. `is_possible_correction` flags dates that moved backwards or changed within 3 days.
+
+## Endpoints
+
+| | |
+|---|---|
+| `GET /sites` | current sites with their last stocking. Filters: `type`, `county`, `basin`, `active`, `stocked_within_days` |
+| `GET /sites/{stock_no}` | one site, with its events and attribute history |
+| `GET /events` | stocking events. Filters: `since`, `until`, `type`, `county`, `basin`, `include_baseline` |
+| `GET /meta` | snapshot coverage, counts, data commit, attribution |
+| `GET /health` | 200 once data is loaded, 503 before |
+| `GET /docs` | OpenAPI docs |
+
+Rate limits: 30 requests/min per IP and 100/min in total. Responses can be cached for an hour.
+
+## Development
+
+```sh
+uv venv --python 3.12 && uv pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                       # builds from tests/fixtures + synthetic days
+WORK_DIR=/tmp/trout .venv/bin/uvicorn app.main:app  # pulls live data from GitHub
+```
+
+Configuration (all optional): `DATA_REPO`, `DATA_BRANCH`, `LOCAL_RAW_PATH`, `REFRESH_SECONDS`,
+`RATE_LIMIT_PER_IP`, `RATE_LIMIT_GLOBAL`, `CACHE_MAX_AGE`, `CORS_ORIGINS`, `WORK_DIR`.
+
+## Deploy
+
+Pushing to `main` runs the tests, publishes `ghcr.io/natesil/trout-api`, and calls the Render deploy hook in the
+`RENDER_DEPLOY_HOOK` secret if one is set.
+
+Source: [Connecticut DEEP Inland Fisheries](https://experience.arcgis.com/experience/6c0723c5e1174e0c85197d0caee20bc7).
+Unofficial, not affiliated with CT DEEP.

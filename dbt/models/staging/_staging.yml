@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_snapshots
+    description: One row per daily pull, from manifest.json.
+    columns:
+      - name: snapshot_date
+        data_tests: [unique, not_null]
+
+  - name: stg_site_snapshots
+    description: One row per site per snapshot, map segments collapsed.
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: stock_no
+        data_tests: [not_null]
+      - name: site_name
+        data_tests: [not_null]
+      - name: site_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [stream, lake]
+      - name: fish_stamp_rule
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [required_to_keep, required_to_fish]

@@ -1,0 +1,13 @@
+trout:
+  target: default
+  outputs:
+    default:
+      type: duckdb
+      path: "{{ env_var('TROUT_DB_PATH', 'trout.duckdb') }}"
+      threads: 1
+      settings:
+        # Render's smallest instances have 512 MB; leave room for the API process.
+        memory_limit: "256MB"
+        # DuckDB's own worker threads (the `threads` above is dbt's). Each JSON reader
+        # reserves its own buffer, so one thread keeps memory flat on many-core machines.
+        threads: 1

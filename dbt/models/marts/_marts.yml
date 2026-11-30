@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: dim_site
+    description: Stocking sites, one row per version (type 2 slowly changing dimension).
+    columns:
+      - name: site_sk
+        data_tests: [unique, not_null]
+      - name: stock_no
+        description: DEEP's stocking number, the natural key.
+        data_tests: [not_null]
+      - name: deep_county
+        description: County as DEEP publishes it. Wrong for some sites; see counties.
+      - name: counties
+        description: Actual counties, derived from the site's towns (Census 2020).
+      - name: county_matches_deep
+        description: True when deep_county is one of the actual counties.
+      - name: basin
+        description: Major basin from the first level of the watershed path.
+      - name: is_listed
+        description: Present in the latest snapshot.
+
+  - name: dim_town
+    columns:
+      - name: town_sk
+        data_tests: [unique, not_null]
+      - name: town_name
+        data_tests: [unique, not_null]
+
+  - name: bridge_site_town
+    description: Site version to town, for sites spanning several towns.
+    columns:
+      - name: site_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_site')
+                field: site_sk
+      - name: town_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_town')
+                field: town_sk
+
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_stocking_event
+    description: Factless fact, one row per site stocked on one date.
+    columns:
+      - name: event_sk
+        data_tests: [unique, not_null]
+      - name: site_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_site')
+                field: site_sk
+      - name: stock_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: first_seen_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
