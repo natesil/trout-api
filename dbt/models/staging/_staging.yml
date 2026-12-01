@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_snapshots
-    description: One row per daily pull, from manifest.json.
+    description: One row per snapshot (one per day DEEP edited the data), from manifest.json.
     columns:
       - name: snapshot_date
         data_tests: [unique, not_null]

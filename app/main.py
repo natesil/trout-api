@@ -23,8 +23,8 @@ ATTRIBUTION = {
     "source": "Connecticut DEEP Inland Fisheries",
     "source_url": "https://experience.arcgis.com/experience/6c0723c5e1174e0c85197d0caee20bc7",
     "disclaimer": (
-        "Unofficial; not affiliated with CT DEEP. Stocking history is derived from daily "
-        "snapshots of DEEP's published data. Check with DEEP before relying on it."
+        "Unofficial; not affiliated with CT DEEP. Stocking history is derived from snapshots "
+        "of DEEP's published data, saved each time DEEP updates it. Check with DEEP before relying on it."
     ),
 }
 
