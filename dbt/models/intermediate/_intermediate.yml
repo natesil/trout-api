@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_pdf_stocking_events
+    description: >
+      One row per site per stocking date from DEEP's season report PDFs, with the
+      earliest report that printed it. site_source 'map' carries a stock_no;
+      'pdf' is a site with no single map counterpart, keyed by pdf_site_key.
+    columns:
+      - name: pdf_event_sk
+        data_tests: [unique, not_null]
+      - name: site_source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [map, pdf]
+      - name: stock_date
+        data_tests: [not_null]
+      - name: first_source_file
+        data_tests: [not_null]
