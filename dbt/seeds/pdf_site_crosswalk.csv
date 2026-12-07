@@ -1,0 +1,416 @@
+pdf_name,pdf_towns,site_source,stock_no,pdf_site_key,match_method,note
+Amos Lake - TML,Preston,map,5001,,tagged,
+Angus Park Pond,Glastonbury,map,5041,,exact,
+Angus Park Pond (Eastbury Pond),Glastonbury,map,5041,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Angus Park Pond (aka Eastbury Pond),Glastonbury,map,5041,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Aspetuck River,"Easton, Fairfield, Weston",map,27,,exact,
+Baldwin Pond,Meriden,map,5099,,exact,
+Ball Pond,New Fairfield,map,5100,,exact,
+Bantam River (inlet to Bantam Lake),Litchfield,map,4002,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Bantam River (outlet from Bantam Lake),Litchfield,map,4001,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+"Bantam River, West Branch","Goshen, Litchfield",map,1864,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Bartlett Brook,Lebanon,map,71,,exact,
+Bashan Lake,East Haddam,map,127,,exact,
+Baummer Pond,Naugatuck,map,5138,,exact,
+Beach Pond,Voluntown,map,5142,,exact,
+Beacon Hill Brook - WTMA class 3,Naugatuck,map,81,,tagged,
+Beaver Brook (including ponds),Franklin,map,92,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Beaver Brook Park Pond (Bibbens Pond),Windham,map,5153,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Beaver Brook Park Pond (Bibbins Pond),Windham,map,5153,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Beaver Brook Park Ponds,Windham,map,5153,,exact,
+Beaver Park Pond (North Side Pond),New Haven,map,5159,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Beaver Park Pond (North Side Pond) - CFW,New Haven,map,5159,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Beaver Park Pond (North side pond),New Haven,map,5159,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Bible Rock Brook,Haddam,map,126,,exact,
+Bicentennial Pond,Mansfield,map,5209,,exact,
+Bigelow Brook,Union,pdf,,bigelow brook|union|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Bigelow Brook (outside State Park),Union,map,131,,exact,
+Bigelow Pond,Union,map,5214,,exact,
+Billings Lake,N. Stonington,map,5216,,exact,
+Billings Lake,North Stonington,map,5216,,exact,
+Birge Pond,Bristol,map,5225,,exact,
+Birge Pond - CFW,Bristol,map,5225,,tagged,
+Black Pond,"Middlefield, Meriden",map,237,,base_name,
+Black Pond,Woodstock,map,239,,base_name,
+Black Pond - TML,Woodstock,map,239,,base_name,
+Black Rock Lake,Thomaston,map,4004,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Black Rock Pond - TP,Watertown,map,240,,tagged,
+Black Rock Pond - Trout Park,Watertown,map,240,,tagged,
+Black Rock Pond- Trout Park,Watertown,map,240,,tagged,
+Blackberry River - WTMA class 3 (and Open),"Canaan, Norfolk",pdf,,"blackberry river (and open)|canaan,norfolk|Wild Trout Management Area",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 149 9012)
+Blackberry River - WTMA class 3: Rte.44 to Beckley Furnace,"Canaan, Norfolk",map,149,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Blackberry River -WTMA class 3,"Canaan, Norfolk",map,149,,tagged,
+Blackledge River (lower section),Marlborough,map,150,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Blackledge River (upper section),"Bolton, Hebron",map,4005,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Blackledge River - Lower,"Marlborough, Hebron",map,150,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Blackwell Brook,Canterbury,map,154,,reviewed,"Typo of 'Blackwells Brook' (Canterbury), which the same reports spell with the s 39 times and the rules matched to 154 by exact name. Map lists Brooklyn, Plainfield; Canterbury borders both."
+Blackwells Brook,Canterbury,map,154,,exact,
+Branch Brook - TP,Watertown,map,191,,tagged,
+Branch Brook - Trout Park,Watertown,map,191,,tagged,
+Branford River,Branford,map,196,,exact,
+Branford Supply Ponds,Branford,map,5297,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Broad Brook,Preston,map,205,,base_name,
+Broad Brook Mill Pond,East Windsor,map,5328,,exact,
+Bungee Brook,Eastford,map,236,,exact,
+Bunnells Pond (Beardsley Park Pond),Bridgeport,map,5379,,exact,
+Bunnells Pond (Beardsley Park Pond) - CFW,Bridgeport,map,5379,,tagged,
+Bunnells Pond (Beardsley Park Pond) - Trout Park,Bridgeport,map,5379,,tagged,
+Burr Pond,Torrington,pdf,,burr pond|torrington|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Butternut Brook,Litchfield,map,257,,exact,
+Butternut Park Pond (Rowan's Pond),Middletown,map,7477,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Byram River,Greenwich,map,262,,exact,
+Candlewood Lake,"Danbury, New Milford, New Fairfield, Sherman",map,6490,,exact,
+Candlewood Lake,"New Fairfield, Sherman",map,6490,,exact,
+Candlewood Lake- TML,"New Fairfield, Sherman",map,6490,,tagged,
+Cedar Lake,Chester,map,5453,,exact,
+Center Springs Park Pond,Manchester,map,5477,,exact,
+Center Springs Park Pond - CFW,Manchester,map,5477,,tagged,
+Chatfield Holllow Pond (Schreeder Pond) - TP,Killingworth,map,2544,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Chatfield Holllow Pond (Schreeder Pond) - Trout Park,Killingworth,map,2544,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Chatfield Hollow Brook - TP,Killingworth,map,312,,tagged,
+Chatfield Hollow Brook - Trout Park,Killingworth,map,312,,tagged,
+Chatfield Hollow Pond (Schreeder Pond) - TP,Killingworth,map,2544,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Chatfield Hollow Pond (Schreeder Pond) - Trout Park,Killingworth,map,2544,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Choate Brook,Preston,map,326,,exact,
+Christensen's Pond,Granby,map,518,,exact,
+Coginchaug River,"Durham, Middlefield",map,348,,exact,
+Colebrook River Lake,Colebrook,map,568,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Colony Park Pond,Ansonia,map,5573,,exact,
+Colony Park Pond - CFW,Ansonia,map,5573,,tagged,
+Congamond Lakes,Suffield,map,9001,,exact,
+Coventry Lake (Wangumbaug Lake),Coventry,map,8387,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Crystal Lake,Ellington,map,5655,,exact,
+Crystal Lake - TML,Ellington,map,5655,,tagged,
+Crystal Lake TML,Ellington,map,5655,,tagged,
+Day Pond,Colchester,map,5691,,exact,
+Day Pond - TP,Colchester,map,5691,,tagged,
+Day Pond - Trout Park,Colchester,map,5691,,tagged,
+Dickenson Creek,Marlborough,map,473,,exact,
+Driscoll Pond (Phillips Pond),Voluntown,pdf,,driscoll pond (phillips pond)|voluntown|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Driscoll Pond (Phillips Pond) *New in 2023,Voluntown,pdf,,driscoll pond (phillips pond) *new in 2023|voluntown|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+East Aspetuck River,"New Milford, New Preston",map,502,,exact,
+East Aspetuck River - WTMA 3,"New Milford, New Preston",map,502,,tagged,
+East Aspetuck River - WTMA Class 3,"New Milford, New Preston",map,502,,tagged,
+East Aspetuck River -WTMA 3,"New Milford, New Preston",map,502,,tagged,
+East Branch Salmon Brook,"Granby, East Granby",pdf,,"east branch salmon brook|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+East Swamp Brook,"Bethel, Danbury",map,535,,exact,
+East Twin Lake - TML,Salisbury,map,8409,,tagged,
+Eight Mile River,"Salem, East Haddam, Lyme",map,549,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Eight mile River,"Salem, East Haddam, Lyme",map,549,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Eightmile Brook,"Oxford, Southbury",map,546,,reviewed,"Untagged row; the same 44 reports also list 'Eightmile Brook (Southford Falls State Park) - TP' (map 4007) separately, so this is the other stretch, 4007's counterpart 546 (Open). Towns overlap on Southbury."
+Eightmile Brook (Southford Falls State Park)- TP,"Oxford, Southbury",map,4007,,tagged,
+Eightmile Brook (Southford Falls State Park)- Trout Park,"Oxford, Southbury",map,4007,,tagged,
+Eightmile River,"Salem, East Haddam, Lyme",map,549,,exact,
+"Eightmile River, East Branch","Salem, Lyme",map,510,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Falls River,Essex,map,572,,exact,
+Farm River (lower section),East Haven,map,575,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farm River (lower section) - WTMA Class 3,East Haven,map,575,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farm River (upper section),North Branford,map,9015,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmill River,Shelton,map,576,,exact,
+Farmington River (Hogback Dam to Still River),"Hartland, Barkhamsted",map,1866,,reviewed,"Hogback Dam = Goodwin Dam (local vs official name, per Nathan 2026-12-02). Same towns as 1866 (Hartland, Barkhamsted); the next stretch down, PDF 'W. Branch TMA', is map 1863 (Barkhamsted, New Hartford)."
+Farmington River (Hogback Dam to W.Branch TMA),"Hartland, Barkhamsted",map,1866,,reviewed,"Hogback Dam = Goodwin Dam (local vs official name, per Nathan 2026-12-02). Same towns as 1866 (Hartland, Barkhamsted); the next stretch down, PDF 'W. Branch TMA', is map 1863 (Barkhamsted, New Hartford)."
+Farmington River (Hogback to WBR. TMA),"Hartland, Barkhamsted",map,1866,,reviewed,"Hogback Dam = Goodwin Dam (local vs official name, per Nathan 2026-12-02). Same towns as 1866 (Hartland, Barkhamsted); the next stretch down, PDF 'W. Branch TMA', is map 1863 (Barkhamsted, New Hartford)."
+Farmington River (Lower Collinsville to RT 177 ),"Avon, Canton, Unionville",map,1867,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River (Lower Collinsville to RT 177 ) - TMA,"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River (Lower Collinsville to RT 177 )- TMA,"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River (Lower Collinsville to RT 177) - TMA,"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River (Lower Collinsville to RT 177)- TMA,"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River (RT 177 to RT 4),"Avon, Canton, Unionville",map,1862,,reviewed,"Same stretch as map 1862. Legal TMA ends at the Rt 177 bridge (Unionville), so RT 177-Rt 4 is outside it (thefishingct.com TMA page; map says No Special Management). The '-TMA' spelling appears only in Table 2 of reports from Nov 2024 on; Table 1 of the same reports has no tag, so it's a DEEP label slip."
+Farmington River (RT 177 to RT 4),"Avon, Farmington, Unionville",map,1862,,reviewed,"Same stretch as map 1862. Legal TMA ends at the Rt 177 bridge (Unionville), so RT 177-Rt 4 is outside it (thefishingct.com TMA page; map says No Special Management). The '-TMA' spelling appears only in Table 2 of reports from Nov 2024 on; Table 1 of the same reports has no tag, so it's a DEEP label slip."
+Farmington River (RT 177 to Rt 4),"Avon, Farmington",map,1862,,reviewed,"Same stretch as map 1862. Legal TMA ends at the Rt 177 bridge (Unionville), so RT 177-Rt 4 is outside it (thefishingct.com TMA page; map says No Special Management). The '-TMA' spelling appears only in Table 2 of reports from Nov 2024 on; Table 1 of the same reports has no tag, so it's a DEEP label slip."
+Farmington River (RT 177 to Rt 4) -TMA,"Avon, Farmington",map,1862,,reviewed,"Same stretch as map 1862. Legal TMA ends at the Rt 177 bridge (Unionville), so RT 177-Rt 4 is outside it (thefishingct.com TMA page; map says No Special Management). The '-TMA' spelling appears only in Table 2 of reports from Nov 2024 on; Table 1 of the same reports has no tag, so it's a DEEP label slip."
+Farmington River (Route 219 to Lower Collinsville),"New Hartford, Canton",map,1865,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River (Route 219 to Lower Collinsville)- TMA,"New Hartford, Canton",map,1865,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River (Route 4 to Tarrifville),"Avon, Farmington, Simsbury",map,1880,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River (Route Tarrifville),"Avon, Farmington, Simsbury",map,1880,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River (Tarrifville),"Avon, Farmington, Simsbury",map,1880,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River (W Br. TMA to Lower Collinsville),"New Hartford, Canton",map,1865,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River - TMA (Lower Collinsville to RT 177 ),"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River - TMA (Route 219 to Lower Collinsville),"New Hartford, Canton",map,1865,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+"Farmington River, West Branch (Hogback to WBR. TMA)","Hartland, Barkhamsted",map,1866,,reviewed,"Hogback Dam = Goodwin Dam (local vs official name, per Nathan 2026-12-02). Same towns as 1866 (Hartland, Barkhamsted); the next stretch down, PDF 'W. Branch TMA', is map 1863 (Barkhamsted, New Hartford)."
+"Farmington River, West Branch (W. Branch TMA)","Barkhamsted, New Hartford",map,1863,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Farmington River- TMA (Lower Collinsville to RT 177 ),"Avon, Canton, Unionville",map,1867,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Farmington River- TMA (Route 219 to Lower Collinsville),"New Hartford, Canton",map,1865,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Fenton River- WTMA Class 3,"Mansfield, Willington",map,585,,tagged,
+Fivemile River (lower section),"Thompson, Putnam, Killingly",map,595,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Fivemile River (upper section),Thompson,map,9014,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Fountain Lake,Ansonia,map,5946,,exact,
+French River,Thompson,map,623,,exact,
+Freshwater Brook,Enfield,map,624,,exact,
+Freshwater Pond,Enfield,map,625,,exact,
+Freshwater Pond - CFW,Enfield,map,625,,tagged,
+Furnace Brook,Stafford,map,630,,exact,
+Gardner Lake,"Salem, Bozrah",map,5985,,exact,
+Gay City Park Pond,Hebron,map,5992,,exact,
+Great Hollow Lake at Wolfe Park - TP,Monroe,map,9005,,tagged,
+Great Hollow Lake at Wolfe Park - Trout Park,Monroe,map,9005,,tagged,
+Great Hollow Pond - Trout Park,Monroe,map,9005,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Green Falls Reservoir,Voluntown,map,6075,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Green Falls River,North Stonington,map,694,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Hall Meadow Brook,Torrington,map,726,,exact,
+Hammonasset River,"Clinton, Madison, Killingworth",map,735,,exact,
+Hammonasset River - TMA,"Madison, Killingworth",map,4009,,tagged,
+Hammonasset River- OPEN,"Clinton, Madison, Killingworth",map,735,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Hancock Brook Impoundment,Plymouth,map,6143,,exact,
+Hanover Reservoir,Canterbury,map,6149,,exact,
+Hewitt Fly Pond,North Stonington,map,981,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Hewitt Fly Pond - Fly fishing only,North Stonington,map,981,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Hewitt's Fly Pond (Gallup Pond),N. Stonington,map,981,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Higganum Reservoir,Haddam,map,6226,,exact,
+Highland Lake - TML,Winchester,map,6230,,tagged,
+Hockanum River - TMA,Manchester,map,4011,,tagged,
+Hockanum River - above TMA,Vernon,map,4010,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Hockanum River - below TMA,East Hartford,map,4035,,reviewed,"PDF has the same three stretches as the map: above TMA (Vernon) = 4010, TMA (Manchester) = 4011, below TMA = 4035. The river runs Vernon -> Manchester -> East Hartford, so the PDF names the town downstream of the TMA and the map names Manchester."
+Hop Brook,Middlebury,map,813,,exact,
+Hop Brook Impoundment,"Middlebury, Waterbury",map,6281,,exact,
+Hop River,"Bolton, Coventry",map,814,,exact,
+Hop River,"Bolton, Coventry, Andover",map,814,,exact,
+Hopeville Pond,"Griswold, Voluntown",pdf,,"hopeville pond|griswold,voluntown|none",reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Horse Pond,Salem,map,6289,,exact,
+Housatonic River (Bull's Bridge TMA),"Kent, Sherman, New Milford",map,1971,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Housatonic River (Bull's Bridge)- TMA,"Kent, Sherman, New Milford",map,1971,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Housatonic River (Upper TMA),"Cornwall, Sharon",map,823,,exact,
+Housatonic River (Upper) - TMA,"Cornwall, Sharon",map,823,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Housatonic River (Upper)- TMA,"Cornwall, Sharon",map,823,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Howell's Pond,Hartland,map,6297,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Howells Pond,Hartland,map,6297,,exact,
+Hunts Brook,Waterford,map,841,,exact,
+Indiantown Brook,"Preston, Ledyard",map,857,,exact,
+Jeremy River,"Colchester, Hebron",map,880,,exact,
+Keach Pond,Thompson,map,7194,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Keach/Peck Pond,Thompson,map,7194,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Keney Park Pond,Hartford,map,6426,,exact,
+Keney Park Pond - CFW,Hartford,map,6426,,tagged,
+Kent Falls Brook,Kent,map,916,,exact,
+Kent Falls Brook - TP,Kent,map,916,,tagged,
+Kent Falls Brook - Trout Park,Kent,map,916,,tagged,
+Kettletown Brook,Southbury,map,921,,exact,
+Kitt Brook,Canterbury,map,933,,exact,
+Lake McDonough,"Barkhamsted, New Hartford",map,6522,,exact,
+Lake Saltonstall,"Branford, East Haven",map,6535,,exact,
+Lake Stibbs,Southbury,map,6060,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Lake Wintergreen,Hamden,map,6553,,exact,
+Lake Wintergreen - CFW,Hamden,map,6553,,tagged,
+Latimer Brook,East Lyme,map,957,,exact,
+Latimer Brook (*no stocking along I-95 due to construction),East Lyme,map,957,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Leadmine Brook,"Harwinton, Thomaston",map,961,,exact,
+Little River,Canterbury - Sprague,map,997,,base_name,
+Little River (Cantby.),Canterbury - Sprague,map,997,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Little River (Oxfd.),"Oxford, Seymour",pdf,,"little river (oxfd)|oxford,seymour|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 998 9013)
+Little River - WTMA Class 3,"Oxford, Seymour",map,998,,base_name,
+Long Pond,"N. Stonington, Ledyard",map,6683,,exact,
+Long Pond - TML,"N. Stonington, Ledyard",map,6683,,tagged,
+Long Pond - TML,"North Stonington, Ledyard",map,6683,,tagged,
+Lower Storrs Pumping Station Pond,Mansfield,map,9009,,exact,
+Macedonia Brook (State Park),Kent,map,1028,,exact,
+Macedonia Brook (State Park) - TP,Kent,map,1028,,tagged,
+Macedonia Brook (State Park) - WTMA Class 3,Kent,map,1028,,tagged,
+Mad River,"Norfolk, Winchester",map,1031,,exact,
+Mad River,"Norfolk,Winchester",map,1031,,exact,
+Mad River Impoundment,Winchester,map,1032,,exact,
+Malone's Pond (Pine Lake),Bristol,map,9021,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Mansfield Training Ponds,Mansfield,map,8105,,exact,
+Mashamoquet Brook,Pomfret,map,1053,,exact,
+Mashamoquet Brook - TP,Pomfret,map,1053,,tagged,
+Mashapaug Lake,Union,map,6779,,exact,
+McGovern Pond - TP,West Hartford,map,9011,,tagged,
+McGovern Pond - Trout Park,West Hartford,map,9011,,tagged,
+Mianus River - TMA,"Greenwich, Stamford",map,1972,,tagged,
+Mianus River - outside TMA,"Greenwich, Stamford",map,1081,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Middle River,Stafford,map,1082,,exact,
+Mill Brook,Woodstock,map,1086,,base_name,
+Mill River (Sleeping Giant State Park),Hamden,map,4014,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Mill River (Sleeping Giant State Park) -TMA,Hamden,map,4014,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Mill River (outside TMA),Fairfield,map,1099,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Mill River (outside TMA),Hamden,map,1098,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Mill River - TMA,Fairfield,map,4013,,tagged,
+Millers Pond,Durham,map,6866,,exact,
+Mirror Lake (Hubbard Park Pond),Meriden,map,7884,,exact,
+Mirror Lake (Hubbard Park Pond) - CFW,Meriden,map,7884,,tagged,
+Mohawk Pond,"Cornwall, Goshen",map,6894,,exact,
+Mohawk Pond - TML,"Cornwall, Goshen",map,6894,,tagged,
+Mohegan Lake,Fairfield,map,6526,,exact,
+Mohegan Park Pond - TP,Norwich,map,7689,,tagged,
+Mohegan Park Pond - Trout Park,Norwich,map,7689,,tagged,
+Moosup Pond,Plainfield,map,6906,,exact,
+Moosup River (outside of TMA),"Sterling, Plainfield",map,1133,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Moosup River - OPEN,"Plainfield, Sterling",map,1133,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Moosup River - Open,Plainfield,map,1133,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Moosup River - TMA,Plainfield,map,4012,,tagged,
+Morgan Brook - WTMA Class 3,Barkhamsted,map,1136,,tagged,
+Morrissey Brook,"New Milford, Sherman",map,1140,,exact,
+Mount Hope River,"Ashford, Mansfield",map,1146,,exact,
+Mount Misery Brook,Voluntown,map,1147,,exact,
+Mount Tom Pond,Litchfield - Washington,map,6934,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Mt. Tom Pond,"Litchfield, Washington",map,6934,,exact,
+Muddy Brook,Suffield,pdf,,muddy brook|suffield|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Muddy River,"North Haven, Wallingford",map,1167,,exact,
+Myron Kinnie Brook,Voluntown,map,1178,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Natchaug River - TTA,"Eastford, Chaplin, Windham",map,1181,,tagged,
+Natchaug River- TP,Eastford,map,4015,,tagged,
+Natchaug River- Trout Park,Eastford,map,4015,,tagged,
+Naugatuck River (Lower),Waterbury - Beacon Falls,map,4017,,exact,
+Naugatuck River (Lower) - TTA,Waterbury - Beacon Falls,map,4017,,tagged,
+Naugatuck River (Mid),Thomaston - Waterbury,map,4018,,exact,
+Naugatuck River (Mid) - TTA,Thomaston - Waterbury,map,4018,,tagged,
+Naugatuck River (Middle) - TTA,Thomaston - Waterbury,map,4018,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Naugatuck River (Upper),"Harwinton, Litchfield, Torrington",map,4019,,exact,
+Naugatuck River (Upper) - TTA,"Harwinton, Litchfield, Torrington",map,4019,,tagged,
+Naugatuck River - TMA,"Harwinton, Litchfield",map,4020,,tagged,
+"Naugatuck River, E. Branch","Torrington, Winchester",map,515,,exact,
+"Naugatuck River, E. Branch - WTMA Class 3","Torrington, Winchester",map,515,,tagged,
+"Naugatuck River, W. Branch",Torrington,map,1871,,exact,
+Nells Rock Reservoir,Shelton,map,7595,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Nepaug River,New Hartford,map,1191,,exact,
+Nonewaug River,"Bethlehem, Woodbury",map,1204,,exact,
+Northfield Brook,"Litchfield, Thomaston",map,1223,,exact,
+Northfield Impoundment,Thomaston,map,7048,,exact,
+Norwalk River,Ridgefield - Norwalk,map,1237,,exact,
+Norwalk River - WTMA 3,Ridgefield - Norwalk,map,1237,,tagged,
+Oxoboxo Brook,Montville,map,1256,,exact,
+Pachaug River,"Griswold, Voluntown",map,1259,,exact,
+Pasture Pond,Plainfield,map,9006,,exact,
+Pasture Pond - TP,Plainfield,map,9006,,tagged,
+Pattaconk Brook,Chester,map,1277,,exact,
+Pattaconk Lake,Chester,map,7183,,exact,
+Pequabuck River (RTS 229-177),Bristol,map,4021,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
+Pequabuck River (RTS 229-177) - TMA,Bristol,map,4021,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Pequabuck River (Rockwell Park - Blvd.),Bristol,map,1302,,exact,
+Pequonnock River (Beardsley Park),Bridgeport,map,4022,,exact,
+Pequonnock River (Trumbull Basin) - TTA,Trumbull,map,4023,,tagged,
+"Pequonnock River, Open","Trumbull, Bridgeport",map,1303,,exact,
+"Pequonnock River, W Branch",Monroe,map,1872,,exact,
+Pickett's Pond,Derby,map,7318,,exact,
+Pickett's Pond - CFW,Derby,map,7318,,tagged,
+Pine Lake (Malone's Pond),Bristol,map,9021,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Pine Lake/Malones Pond,Bristol,map,9021,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Pomperaug River - TTA,"Woodbury, Southbury",map,1357,,tagged,
+Pond Brook,Newtown,map,1358,,exact,
+Ponset Brook,Haddam,map,1364,,exact,
+Pootatuck River (Lower),Newtown,map,1368,,exact,
+Prospect Town Park Pond,Prospect,pdf,,prospect town park pond|prospect|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Quanduck Brook,Sterling,map,1401,,exact,
+Quinebaug Lake (Wauregan Reservoir),Killingly,map,8417,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Quinebaug Pond (Wauregan Reservoir),Killingly,map,8417,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Quinebaug River,"Griswold, Lisbon, Preston",pdf,,"quinebaug river|griswold,lisbon,preston|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 4028 9020)
+Quinebaug River,"Killingly, Putnam",pdf,,"quinebaug river|killingly,putnam|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 4026 9019)
+Quinebaug River,"Killingly, Putnam, Thompson",pdf,,"quinebaug river|killingly,putnam,thompson|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 1403 4026 4027 9019)
+Quinebaug River,"Plainfield, Canterbury",map,4027,,base_name,
+Quinebaug River,Thompson,map,1403,,base_name,
+Quinebaug River,"Thompson, Putnam, Plainfield, Canterbury",pdf,,"quinebaug river|canterbury,plainfield,putnam,thompson|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 1403 4026 4027)
+Quinnipiac River,"Cheshire, Meriden",map,1405,,exact,
+Quinnipiac River,"Cheshire, Meriden, Wallingford, North Haven",map,1405,,exact,
+Quinnipiac River,Meriden (Greenway Trail),map,1405,,exact,
+Quonnipaug Lake,Guilford,map,7346,,exact,
+Quonnipaug Lake - TML,Guilford,map,7346,,tagged,
+Quonnipaug Lake -TML,Guilford,map,7346,,tagged,
+Raymond Brook,Hebron,map,1422,,exact,
+Reservoir Brook,Portland,map,1434,,exact,
+Rippowam River,Stamford,map,1448,,exact,
+Roaring Brook,Glastonbury,map,1454,,base_name,
+Roaring Brook,"Stafford, Willington",map,1452,,base_name,
+Roaring Brook (Stafd.),"Stafford, Willington",map,1452,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Roaring Brook - WTMA 3,Glastonbury,map,1454,,base_name,
+Roaring Brook - WTMA 3,"Stafford, Willington",map,1452,,base_name,
+Roaring Brook - WTMA3,Glastonbury,map,1454,,base_name,
+Rogers Lake,"Lyme, Old Lyme",map,7453,,exact,
+Rogers Lake - TML,"Lyme, Old Lyme",map,7453,,tagged,
+Rogers Park Pond,Danbury,map,9010,,exact,
+Rogers Park Pond - CFW,Danbury,map,9010,,tagged,
+Roseland Lake,Woodstock,map,7465,,exact,
+Rowan's Pond (Butternut Park Pond) - CFW,Middletown,map,7477,,tagged,
+Saint Martha's Pond,Enfield,map,8408,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Salmon Brook Pond,Glastonbury,map,9017,,exact,
+"Salmon Brook, E. Branch",Granby,pdf,,"salmon brook, e. branch|granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+"Salmon Brook, E. Branch","Granby, E Granby",pdf,,"salmon brook, e. branch|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+"Salmon Brook, E. Branch - WTMA 3",Granby,map,517,,tagged,
+"Salmon Brook, E. Branch - WTMA Class 3 & Open","Granby, E Granby",pdf,,"salmon brook, e. branch - wtma class 3 & open|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+"Salmon Brook, W. Branch",Granby,map,1874,,exact,
+Salmon River - TMA,Colchester,map,4025,,tagged,
+Salmon River - TTA,"Colchester, East Hampton",map,1500,,tagged,
+Salmon River- TMA,Colchester,map,4025,,tagged,
+Sandy Brook,Colebrook,map,1506,,exact,
+Saugatuck Reservoir,"Easton, Redding, Weston",map,7517,,exact,
+Saugatuck River (Fly),Westport,map,4029,,exact,
+Saugatuck River (Fly) - TMA,Westport,map,4029,,tagged,
+Saugatuck River (Fly)- TMA,Westport,map,4029,,tagged,
+Saugatuck River TMA,Westport,map,4029,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+"Saugatuck River, Lower","Weston, Westport",map,1515,,exact,
+"Saugatuck River, Upper","Danbury, Redding",map,4030,,exact,
+"Saugatuck River, W. Branch",Wilton - Westport,map,1875,,exact,
+Saugatuck River- TMA (Fly Area),Westport,map,4029,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Saugatuck River- TMA Fly Area,Westport,map,4029,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Sawmill Brook,Sherman,map,1519,,exact,
+Sawmill Pond,Ledyard,map,9022,,exact,
+Scantic River (Upper),"Somers, Enfield",map,4031,,exact,
+Scantic River (lower),East Windsor,map,1526,,exact,
+Scantic River (upper),"Somers, Enfield",map,4031,,exact,
+Schreeder Pond - Trout Park,Killingworth,map,2544,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Scoville Reservoir,Wolcott,map,7555,,exact,
+Shenipset Lake,Ellington,map,7596,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Shepaug River,Roxbury,map,1565,,exact,
+Shetucket River - TTA,"Windham, Scotland, Sprague",map,1567,,tagged,
+Shunock Brook,N. Stonington,map,1573,,exact,
+Shunock Brook,North Stonington,map,1573,,exact,
+Shunock Brook - WTMA 3,N. Stonington,map,1573,,tagged,
+Shunock Brook - WTMA 3,North Stonington,map,1573,,tagged,
+Skungamaug River,"Coventry, Tolland",map,1591,,exact,
+Snake Meadow Brook,Killingly,map,1604,,exact,
+Somersville Mill Pond,Somers,map,7674,,exact,
+Southford Falls Pond,"Oxford, Southbury",map,7157,,exact,
+Southford Falls Pond - TP,"Oxford, Southbury",map,7157,,tagged,
+Southford Falls Pond - Trout Park,"Oxford, Southbury",map,7157,,tagged,
+Squantz Pond,"New Fairfield, Sherman",map,7719,,exact,
+Squantz Pond - TML,"New Fairfield, Sherman",map,7719,,tagged,
+Stanley Quarter Park Pond,New Britain,map,7726,,exact,
+Stanley Quarter Park Pond - CFW,New Britain,map,7726,,tagged,
+Starret Pond,Redding,map,9002,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Starret Pond (Huntington Pond),Redding,map,9002,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Still River,"Barkhamsted, Colebrook",map,1671,,base_name,
+Still River,Danbury,map,1673,,base_name,
+Still River,Eastford,map,1672,,base_name,
+Stillwater Pond,Torrington,map,7761,,exact,
+Stony Brook,Suffield,map,1680,,base_name,
+Stratton Brook Park Pond - TP,Simsbury,map,7781,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Stratton Brook Park Pond - Trout Park,Simsbury,map,7781,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Sumner Brook,Middletown,map,1711,,exact,
+Susquetonscut Brook,Franklin,map,1713,,exact,
+Tankerhoosen River,Vernon,map,1722,,exact,
+Taylor Brook,Woodstock,map,1730,,exact,
+Ten Mile River,"Lebanon, Columbia",map,1735,,base_name,
+"Tenmile River, Bull's Bridge- TMA","Kent, Sherman",map,1973,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Twin Brooks Pond,Trumbull,map,9003,,exact,
+Tyler Pond,Goshen,map,7985,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Uncas Lake,Lyme,map,7991,,exact,
+Upper Fulton Park Pond,Waterbury,map,8307,,exact,
+Upper Fulton Park Pond - CFW,Waterbury,map,8307,,tagged,
+Valley Falls Park Pond - TP,Vernon,map,8341,,tagged,
+Valley Falls Park Pond - Trout Park,Vernon,map,8341,,tagged,
+Walkers Reservoir,Vernon,map,8374,,exact,
+Wangumbaug Lake (Coventry Lake),Coventry,map,8387,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Wauregan Reservoir,Killingly,map,8417,,exact,
+Wauregan Reservoir (Quinebaug Lake),Killingly,map,8417,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
+Weekeepeemee River,Woodbury,map,1855,,exact,
+Wepawaug River,"Milford, Orange",map,1861,,exact,
+Wepawaug River,Orange,map,1861,,exact,
+West Branch Reservoir,Colebrook,map,8440,,exact,
+West Branch Reservoir,Hartland,map,8440,,exact,
+West Hill Pond - TML,"Barkhamsted, New Hartford",map,8448,,tagged,
+West River,Guilford,map,1887,,exact,
+West Side Pond,Goshen,map,8463,,exact,
+Wharton Brook Pond - CFW,Wallingford,map,5024,,tagged,
+Wharton Brook Pond - TP,Wallingford,map,5024,,tagged,
+Wharton Brook Pond - Trout Park,Wallingford,map,5024,,tagged,
+Whetstone Brook,Killingly,map,1902,,exact,
+Whitfords Brook,"Ledyard, Stonington",map,1910,,exact,
+Whiting River,North Canaan,map,1912,,exact,
+Willimantic River (above TMA),Stafford,map,4032,,exact,
+Willimantic River (below TMA),"Mansfield, Coventry",map,1930,,exact,
+Willimantic River - TMA,"Tolland, Willington",map,4033,,tagged,
+Winchester Lake,Winchester,pdf,,winchester lake|winchester|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Wononskopomuc Lake,Salisbury,map,8555,,exact,
+Wononskopomuc Lake - TML,Salisbury,map,8555,,tagged,
+Wyassup Lake,N. Stonington,map,8586,,exact,
+Wyassup Lake,North Stonington,map,8586,,exact,
+Yantic River,"Lebanon, Bozrah",map,1970,,exact,
+Yantic River- TMA,Bozrah,map,4034,,tagged,
