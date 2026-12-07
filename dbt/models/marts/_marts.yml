@@ -80,7 +80,10 @@ models:
     description: >
       Stocking sites as type 2 slowly changing dimension. A new version starts
       whenever any attribute below changes between snapshots (name, towns,
-      management, active flag, fish stamp rule, map link, ...).
+      management, active flag, fish stamp rule, map link, ...). A site has one
+      version until DEEP changes one of these, e.g. Macedonia Brook going from
+      Wild Trout Management Area to Trout Park. For one row per site, filter
+      is_current.
     config:
       contract: {enforced: true}
       meta:
@@ -168,6 +171,9 @@ models:
     description: >
       Links site versions to towns. Many sites span several towns, so filter or
       group by town through this table rather than parsing towns_display.
+      Towns are kept per version because DEEP can change a site's town list:
+      join an event's site_sk here to get the towns as they were when the date
+      appeared, or go through dim_site.is_current for today's towns.
     config:
       contract: {enforced: true}
       meta:

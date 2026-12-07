@@ -31,7 +31,7 @@ Stocking events. DEEP's map shows only each site's most recent stocking date, so
 
 ## dim_site
 
-Stocking sites as type 2 slowly changing dimension. A new version starts whenever any attribute below changes between snapshots (name, towns, management, active flag, fish stamp rule, map link, ...).
+Stocking sites as type 2 slowly changing dimension. A new version starts whenever any attribute below changes between snapshots (name, towns, management, active flag, fish stamp rule, map link, ...). A site has one version until DEEP changes one of these, e.g. Macedonia Brook going from Wild Trout Management Area to Trout Park. For one row per site, filter is_current.
 
 **Grain:** One row per site (stock_no) per version (valid_from).
 
@@ -60,7 +60,7 @@ Stocking sites as type 2 slowly changing dimension. A new version starts wheneve
 
 ## bridge_site_town
 
-Links site versions to towns. Many sites span several towns, so filter or group by town through this table rather than parsing towns_display.
+Links site versions to towns. Many sites span several towns, so filter or group by town through this table rather than parsing towns_display. Towns are kept per version because DEEP can change a site's town list: join an event's site_sk here to get the towns as they were when the date appeared, or go through dim_site.is_current for today's towns.
 
 **Grain:** One row per site version (site_sk) per town.
 
