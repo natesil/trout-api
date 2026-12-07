@@ -16,6 +16,8 @@ def test_meta(client):
     assert body["detected_event_count"] == 2
     assert body["report_event_count"] > 3000
     assert body["history_start"] < "2021-01-01"
+    # Combined report rows count once per site in event_count, once overall in stocking_count.
+    assert body["event_count"] - body["stocking_count"] == 95 - 46
     assert body["source"] == "Connecticut DEEP Inland Fisheries"
 
 

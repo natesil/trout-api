@@ -120,12 +120,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             select
                 (select min(snapshot_date) from stg_snapshots) as first_snapshot,
                 (select max(snapshot_date) from stg_snapshots) as latest_snapshot,
-                (select count(*) from stg_snapshots) as snapshot_count,
-                (select count(*) from dim_site where is_current and is_listed) as site_count,
-                (select count(*) from dim_site where site_source = 'report') as report_only_site_count,
-                (select count(*) from fct_stocking_event) as event_count,
-                (select count(*) from fct_stocking_event where on_map and not is_baseline) as detected_event_count,
-                (select count(*) from fct_stocking_event where in_report) as report_event_count,
+                (select count(distinct snapshot_date) from stg_snapshots) as snapshot_count,
+                (select count(distinct site_id) from dim_site where is_current and is_listed) as site_count,
+                (select count(distinct site_id) from dim_site where site_source = 'report') as report_only_site_count,
+                -- Events are per site: a report row covering several map sites
+                -- counts once per site. stocking_count counts it once.
+                (select count(distinct event_sk) from fct_stocking_event) as event_count,
+                (select count(distinct case when covers_multiple_sites
+                                            then 'row|' || report_site_name || '|' || report_towns || '|' || stock_date
+                                            else event_sk end)
+                   from fct_stocking_event) as stocking_count,
+                (select count(distinct event_sk) from fct_stocking_event where on_map and not is_baseline) as detected_event_count,
+                (select count(distinct event_sk) from fct_stocking_event where in_report) as report_event_count,
                 (select min(stock_date) from fct_stocking_event) as history_start,
                 (select count(distinct source_file) from stg_pdf_stockings) as report_count
             """
