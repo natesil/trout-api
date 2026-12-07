@@ -7,3 +7,10 @@ dbt/target/
 dbt/logs/
 logs/
 .DS_Store
+
+# Archived DEEP stocking report PDFs (scripts/fetch_wayback_reports.py)
+wayback_reports/
+
+# Personal working notes
+notes/
+*.env
