@@ -9,34 +9,40 @@ version: 2
 models:
   - name: fct_stocking_event
     description: >
-      Stocking events. DEEP's map shows only each site's most recent stocking date,
-      so an event is every distinct date a site has shown across the snapshots.
-      Factless: DEEP publishes no fish counts or species per event.
+      Stocking events from two sources. The map: DEEP's stocking map shows only
+      each site's latest date, so every distinct date a site has shown in our
+      snapshots is an event. The reports: DEEP's season report PDFs from Oct 2020
+      to Oct 2026, archived on the Wayback Machine, which list every date of a
+      season. A date found in both is one event. Factless: DEEP publishes no fish
+      counts per event.
     config:
       contract: {enforced: true}
       meta:
-        grain: One row per site (stock_no) per stocking date.
+        grain: One row per site (site_id) per stocking date.
     columns:
       - name: event_sk
         data_type: varchar
-        description: Surrogate key, md5 of stock_no and stock_date.
+        description: Surrogate key, md5 of site_id and stock_date.
         data_tests: [unique, not_null]
-      - name: stock_no
-        data_type: integer
-        description: DEEP's stocking number for the site (natural key of dim_site).
-        data_tests: [not_null]
       - name: site_sk
         data_type: varchar
         description: >
-          The site version (dim_site) in effect on first_seen_date, so the event
-          carries the site's name, management and towns as they were when the date
-          appeared.
+          The site version (dim_site) in effect when the date was first published
+          (first_seen_date or first_reported_as_of, whichever is earlier). Report
+          dates from before our snapshots began use the site's first version.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_site')
                 field: site_sk
+      - name: site_id
+        data_type: varchar
+        description: The site's natural key (dim_site.site_id).
+        data_tests: [not_null]
+      - name: stock_no
+        data_type: integer
+        description: DEEP's stocking number. Null for sites only in the reports.
       - name: stock_date
         data_type: date
         description: Date the site was stocked, as DEEP published it.
@@ -46,9 +52,15 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_day
+      - name: on_map
+        data_type: boolean
+        description: True when a map snapshot showed this date for the site.
+      - name: in_report
+        data_type: boolean
+        description: True when a season report printed this date for the site.
       - name: first_seen_date
         data_type: date
-        description: First snapshot that showed this date for the site.
+        description: First map snapshot that showed this date. Null when not on_map.
         data_tests:
           - relationships:
               arguments:
@@ -57,24 +69,74 @@ models:
       - name: detection_lag_days
         data_type: bigint
         description: >
-          Days from stock_date to first_seen_date, i.e. how long DEEP took to publish
-          the date. Null for baseline events, where the date was already there when
-          the site was first seen.
+          Days from stock_date to first_seen_date: how long the map took to show
+          the date. Only for map events we saw appear; null for baseline events
+          and for report-only events.
       - name: prior_stock_date
         data_type: date
-        description: >
-          The site's previous stocking date, in the order the dates appeared. Null
-          for the site's first event.
+        description: The site's previous stocking date from either source. Null for its earliest event.
       - name: is_baseline
         data_type: boolean
         description: >
-          True when the date was already present in the first snapshot that showed
-          the site. Its starting state, not a change the pipeline saw happen.
+          True when the date was already on the map in the first snapshot that
+          showed the site: its starting state, not a change the pipeline saw
+          happen. False for report-only events.
       - name: is_possible_correction
         data_type: boolean
         description: >
-          True when the date is earlier than prior_stock_date or within 3 days of
-          it, which usually means DEEP fixed a typo rather than stocked again.
+          Map events only: true when the date is earlier than the map's previous
+          date for the site, or within 3 days of it, which usually means DEEP
+          fixed a typo rather than stocked again.
+      - name: first_reported_as_of
+        data_type: date
+        description: >
+          "As of" date of the earliest report that printed this date. Null when
+          not in_report.
+      - name: report_file
+        data_type: varchar
+        description: >
+          That report's file name: the Wayback Machine capture timestamp plus
+          .pdf. Null when not in_report.
+      - name: report_page
+        data_type: integer
+        description: Page of that report where the date was printed.
+      - name: report_site_name
+        data_type: varchar
+        description: >
+          The site's name as that report printed it, e.g. "Quinebaug River" for a
+          row covering several map sites.
+      - name: report_towns
+        data_type: varchar
+        description: The towns as that report printed them.
+      - name: n_reports
+        data_type: bigint
+        description: Number of report versions that printed this date (reports are cumulative through a season).
+      - name: covers_multiple_sites
+        data_type: boolean
+        description: >
+          True when every report row with this date covered several map sites
+          at once (e.g. "Blackberry River - WTMA class 3 (and Open)"), so the
+          report doesn't say which stretch was stocked. The event is repeated on
+          each site it covers; count it once (by report_site_name, report_towns,
+          stock_date) for statewide totals.
+      - name: is_ice_stocking
+        data_type: boolean
+        description: True when a report marked the date with an asterisk ("Dates with asterisks denote ice stocking").
+      - name: date_notes
+        data_type: varchar[]
+        description: Notes printed in parentheses after the date, e.g. "Brook Trout".
+      - name: source_conflict
+        data_type: varchar
+        description: >
+          Where DEEP's map and reports disagree about this event.
+          'not_in_report': the map shows the date, but a surviving report
+          covering it never printed it. 'after_map_last': a report printed the
+          date, but a later map snapshot shows an earlier "last stocked" date.
+          Null when they agree or only one source covers the date.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [not_in_report, after_map_last]
 
   - name: dim_site
     description: >
@@ -83,7 +145,9 @@ models:
       management, active flag, fish stamp rule, map link, ...). A site has one
       version until DEEP changes one of these, e.g. Macedonia Brook going from
       Wild Trout Management Area to Trout Park. For one row per site, filter
-      is_current.
+      is_current. Also includes waters found only in DEEP's season reports
+      (site_source = 'report'), one version each, with the map-only attributes
+      null.
     config:
       contract: {enforced: true}
       meta:
@@ -91,12 +155,27 @@ models:
     columns:
       - name: site_sk
         data_type: varchar
-        description: Surrogate key, md5 of stock_no and valid_from.
+        description: Surrogate key, md5 of stock_no and valid_from (map sites) or of the report site id.
         data_tests: [unique, not_null]
+      - name: site_id
+        data_type: varchar
+        description: >
+          Natural key: the stock_no as text for map sites, a slug like
+          "hopeville-pond" for report-only sites. Stable across versions.
+        data_tests: [not_null]
+      - name: site_source
+        data_type: varchar
+        description: >
+          'map' for sites on DEEP's stocking map; 'report' for waters that appear
+          only in DEEP's season reports.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [map, report]
       - name: stock_no
         data_type: integer
-        description: DEEP's stocking number, the natural key. Stable across versions.
-        data_tests: [not_null]
+        description: DEEP's stocking number. Null for report-only sites.
       - name: site_name
         data_type: varchar
         description: Site name as DEEP publishes it, e.g. "Beaver Brook (Barkhmsted)".
@@ -113,7 +192,7 @@ models:
           per town, use bridge_site_town.
       - name: deep_county
         data_type: varchar
-        description: County as DEEP publishes it. Wrong for some sites; see counties.
+        description: County as DEEP publishes it. Wrong for some sites; see counties. Null for report-only sites.
       - name: counties
         data_type: varchar[]
         description: >
@@ -121,7 +200,7 @@ models:
           historical counties (Census 2020), sorted.
       - name: county_matches_deep
         data_type: boolean
-        description: True when deep_county is one of the actual counties.
+        description: True when deep_county is one of the actual counties. Null when deep_county is null.
       - name: watershed
         data_type: varchar
         description: DEEP's watershed path, e.g. "CTR/Farmington". Null when DEEP leaves it blank.
@@ -149,7 +228,7 @@ models:
         description: Link to DEEP's PDF map of the site, upgraded to https.
       - name: valid_from
         data_type: date
-        description: First snapshot with this version's attributes.
+        description: First snapshot with this version's attributes. For report-only sites, the first report that listed the site.
       - name: valid_to
         data_type: date
         description: >
@@ -160,12 +239,12 @@ models:
         description: True for the site's latest version (valid_to is null).
       - name: last_seen_date
         data_type: date
-        description: Last snapshot that had this version.
+        description: Last snapshot that had this version. For report-only sites, the last report that listed the site.
       - name: is_listed
         data_type: boolean
         description: >
           True when this version is in the latest snapshot. False for sites DEEP
-          has removed from the map.
+          has removed from the map and for report-only sites.
 
   - name: bridge_site_town
     description: >

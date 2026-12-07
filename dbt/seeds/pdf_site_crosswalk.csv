@@ -1,4 +1,4 @@
-pdf_name,pdf_towns,site_source,stock_no,pdf_site_key,match_method,note
+pdf_name,pdf_towns,site_source,stock_no,report_site_id,match_method,note
 Amos Lake - TML,Preston,map,5001,,tagged,
 Angus Park Pond,Glastonbury,map,5041,,exact,
 Angus Park Pond (Eastbury Pond),Glastonbury,map,5041,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
@@ -23,7 +23,7 @@ Beaver Park Pond (North Side Pond) - CFW,New Haven,map,5159,,reviewed,medium/low
 Beaver Park Pond (North side pond),New Haven,map,5159,,reviewed,medium/low LLM match reviewed 2026-12-02: name variant or Farmington stretch settled by TMA boundaries + towns
 Bible Rock Brook,Haddam,map,126,,exact,
 Bicentennial Pond,Mansfield,map,5209,,exact,
-Bigelow Brook,Union,pdf,,bigelow brook|union|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Bigelow Brook,Union,report,,bigelow-brook,reviewed,Not on DEEP's map; kept as a report-only site.
 Bigelow Brook (outside State Park),Union,map,131,,exact,
 Bigelow Pond,Union,map,5214,,exact,
 Billings Lake,N. Stonington,map,5216,,exact,
@@ -37,7 +37,8 @@ Black Rock Lake,Thomaston,map,4004,,reviewed,medium/low LLM match reviewed 2026-
 Black Rock Pond - TP,Watertown,map,240,,tagged,
 Black Rock Pond - Trout Park,Watertown,map,240,,tagged,
 Black Rock Pond- Trout Park,Watertown,map,240,,tagged,
-Blackberry River - WTMA class 3 (and Open),"Canaan, Norfolk",pdf,,"blackberry river (and open)|canaan,norfolk|Wild Trout Management Area",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 149 9012)
+Blackberry River - WTMA class 3 (and Open),"Canaan, Norfolk",map,149,,reviewed,Covers several map sites: Row covers the WTMA and Open stretches together; map splits them.
+Blackberry River - WTMA class 3 (and Open),"Canaan, Norfolk",map,9012,,reviewed,Covers several map sites: Row covers the WTMA and Open stretches together; map splits them.
 Blackberry River - WTMA class 3: Rte.44 to Beckley Furnace,"Canaan, Norfolk",map,149,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Blackberry River -WTMA class 3,"Canaan, Norfolk",map,149,,tagged,
 Blackledge River (lower section),Marlborough,map,150,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
@@ -55,7 +56,7 @@ Bungee Brook,Eastford,map,236,,exact,
 Bunnells Pond (Beardsley Park Pond),Bridgeport,map,5379,,exact,
 Bunnells Pond (Beardsley Park Pond) - CFW,Bridgeport,map,5379,,tagged,
 Bunnells Pond (Beardsley Park Pond) - Trout Park,Bridgeport,map,5379,,tagged,
-Burr Pond,Torrington,pdf,,burr pond|torrington|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Burr Pond,Torrington,report,,burr-pond,reviewed,Not on DEEP's map; kept as a report-only site.
 Butternut Brook,Litchfield,map,257,,exact,
 Butternut Park Pond (Rowan's Pond),Middletown,map,7477,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Byram River,Greenwich,map,262,,exact,
@@ -86,13 +87,14 @@ Day Pond,Colchester,map,5691,,exact,
 Day Pond - TP,Colchester,map,5691,,tagged,
 Day Pond - Trout Park,Colchester,map,5691,,tagged,
 Dickenson Creek,Marlborough,map,473,,exact,
-Driscoll Pond (Phillips Pond),Voluntown,pdf,,driscoll pond (phillips pond)|voluntown|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
-Driscoll Pond (Phillips Pond) *New in 2023,Voluntown,pdf,,driscoll pond (phillips pond) *new in 2023|voluntown|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Driscoll Pond (Phillips Pond),Voluntown,report,,driscoll-pond,reviewed,Not on DEEP's map; kept as a report-only site.
+Driscoll Pond (Phillips Pond) *New in 2023,Voluntown,report,,driscoll-pond,reviewed,Not on DEEP's map; kept as a report-only site.
 East Aspetuck River,"New Milford, New Preston",map,502,,exact,
 East Aspetuck River - WTMA 3,"New Milford, New Preston",map,502,,tagged,
 East Aspetuck River - WTMA Class 3,"New Milford, New Preston",map,502,,tagged,
 East Aspetuck River -WTMA 3,"New Milford, New Preston",map,502,,tagged,
-East Branch Salmon Brook,"Granby, East Granby",pdf,,"east branch salmon brook|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+East Branch Salmon Brook,"Granby, East Granby",map,517,,reviewed,Covers several map sites: Whole East Branch (2020); map splits WTMA and Open.
+East Branch Salmon Brook,"Granby, East Granby",map,9016,,reviewed,Covers several map sites: Whole East Branch (2020); map splits WTMA and Open.
 East Swamp Brook,"Bethel, Danbury",map,535,,exact,
 East Twin Lake - TML,Salisbury,map,8409,,tagged,
 Eight Mile River,"Salem, East Haddam, Lyme",map,549,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
@@ -165,7 +167,7 @@ Hop Brook,Middlebury,map,813,,exact,
 Hop Brook Impoundment,"Middlebury, Waterbury",map,6281,,exact,
 Hop River,"Bolton, Coventry",map,814,,exact,
 Hop River,"Bolton, Coventry, Andover",map,814,,exact,
-Hopeville Pond,"Griswold, Voluntown",pdf,,"hopeville pond|griswold,voluntown|none",reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Hopeville Pond,"Griswold, Voluntown",report,,hopeville-pond,reviewed,Not on DEEP's map; kept as a report-only site.
 Horse Pond,Salem,map,6289,,exact,
 Housatonic River (Bull's Bridge TMA),"Kent, Sherman, New Milford",map,1971,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Housatonic River (Bull's Bridge)- TMA,"Kent, Sherman, New Milford",map,1971,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
@@ -196,7 +198,7 @@ Latimer Brook (*no stocking along I-95 due to construction),East Lyme,map,957,,r
 Leadmine Brook,"Harwinton, Thomaston",map,961,,exact,
 Little River,Canterbury - Sprague,map,997,,base_name,
 Little River (Cantby.),Canterbury - Sprague,map,997,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
-Little River (Oxfd.),"Oxford, Seymour",pdf,,"little river (oxfd)|oxford,seymour|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 998 9013)
+Little River (Oxfd.),"Oxford, Seymour",map,9013,,reviewed,"Untagged; the same report lists the WTMA stretch (998) separately, so this is the Open stretch."
 Little River - WTMA Class 3,"Oxford, Seymour",map,998,,base_name,
 Long Pond,"N. Stonington, Ledyard",map,6683,,exact,
 Long Pond - TML,"N. Stonington, Ledyard",map,6683,,tagged,
@@ -243,7 +245,7 @@ Mount Hope River,"Ashford, Mansfield",map,1146,,exact,
 Mount Misery Brook,Voluntown,map,1147,,exact,
 Mount Tom Pond,Litchfield - Washington,map,6934,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Mt. Tom Pond,"Litchfield, Washington",map,6934,,exact,
-Muddy Brook,Suffield,pdf,,muddy brook|suffield|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Muddy Brook,Suffield,report,,muddy-brook,reviewed,Not on DEEP's map; kept as a report-only site.
 Muddy River,"North Haven, Wallingford",map,1167,,exact,
 Myron Kinnie Brook,Voluntown,map,1178,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Natchaug River - TTA,"Eastford, Chaplin, Windham",map,1181,,tagged,
@@ -288,16 +290,23 @@ Pomperaug River - TTA,"Woodbury, Southbury",map,1357,,tagged,
 Pond Brook,Newtown,map,1358,,exact,
 Ponset Brook,Haddam,map,1364,,exact,
 Pootatuck River (Lower),Newtown,map,1368,,exact,
-Prospect Town Park Pond,Prospect,pdf,,prospect town park pond|prospect|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Prospect Town Park Pond,Prospect,report,,prospect-town-park-pond,reviewed,Not on DEEP's map; kept as a report-only site.
 Quanduck Brook,Sterling,map,1401,,exact,
 Quinebaug Lake (Wauregan Reservoir),Killingly,map,8417,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Quinebaug Pond (Wauregan Reservoir),Killingly,map,8417,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
-Quinebaug River,"Griswold, Lisbon, Preston",pdf,,"quinebaug river|griswold,lisbon,preston|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 4028 9020)
-Quinebaug River,"Killingly, Putnam",pdf,,"quinebaug river|killingly,putnam|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 4026 9019)
-Quinebaug River,"Killingly, Putnam, Thompson",pdf,,"quinebaug river|killingly,putnam,thompson|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 1403 4026 4027 9019)
+Quinebaug River,"Griswold, Lisbon, Preston",map,4028,,reviewed,"Covers several map sites: PDF towns = union of 4028 (Griswold, Lisbon) and 9020 (Preston); neither listed separately."
+Quinebaug River,"Griswold, Lisbon, Preston",map,9020,,reviewed,"Covers several map sites: PDF towns = union of 4028 (Griswold, Lisbon) and 9020 (Preston); neither listed separately."
+Quinebaug River,"Killingly, Putnam",map,4026,,reviewed,Covers several map sites: PDF towns = union of 4026 (Putnam) and 9019 (Killingly); neither listed separately.
+Quinebaug River,"Killingly, Putnam",map,9019,,reviewed,Covers several map sites: PDF towns = union of 4026 (Putnam) and 9019 (Killingly); neither listed separately.
+Quinebaug River,"Killingly, Putnam, Thompson",map,1403,,reviewed,Covers several map sites: Fall row spanning the upper Quinebaug stretches.
+Quinebaug River,"Killingly, Putnam, Thompson",map,4026,,reviewed,Covers several map sites: Fall row spanning the upper Quinebaug stretches.
+Quinebaug River,"Killingly, Putnam, Thompson",map,4027,,reviewed,Covers several map sites: Fall row spanning the upper Quinebaug stretches.
+Quinebaug River,"Killingly, Putnam, Thompson",map,9019,,reviewed,Covers several map sites: Fall row spanning the upper Quinebaug stretches.
 Quinebaug River,"Plainfield, Canterbury",map,4027,,base_name,
 Quinebaug River,Thompson,map,1403,,base_name,
-Quinebaug River,"Thompson, Putnam, Plainfield, Canterbury",pdf,,"quinebaug river|canterbury,plainfield,putnam,thompson|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 1403 4026 4027)
+Quinebaug River,"Thompson, Putnam, Plainfield, Canterbury",map,1403,,reviewed,Covers several map sites: Fall row spanning Thompson to Canterbury; map shows all Quinebaug stretches stocked 10/28/2026.
+Quinebaug River,"Thompson, Putnam, Plainfield, Canterbury",map,4026,,reviewed,Covers several map sites: Fall row spanning Thompson to Canterbury; map shows all Quinebaug stretches stocked 10/28/2026.
+Quinebaug River,"Thompson, Putnam, Plainfield, Canterbury",map,4027,,reviewed,Covers several map sites: Fall row spanning Thompson to Canterbury; map shows all Quinebaug stretches stocked 10/28/2026.
 Quinnipiac River,"Cheshire, Meriden",map,1405,,exact,
 Quinnipiac River,"Cheshire, Meriden, Wallingford, North Haven",map,1405,,exact,
 Quinnipiac River,Meriden (Greenway Trail),map,1405,,exact,
@@ -321,10 +330,13 @@ Roseland Lake,Woodstock,map,7465,,exact,
 Rowan's Pond (Butternut Park Pond) - CFW,Middletown,map,7477,,tagged,
 Saint Martha's Pond,Enfield,map,8408,,reviewed,"high-confidence LLM match, bulk-approved 2026-12-02"
 Salmon Brook Pond,Glastonbury,map,9017,,exact,
-"Salmon Brook, E. Branch",Granby,pdf,,"salmon brook, e. branch|granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
-"Salmon Brook, E. Branch","Granby, E Granby",pdf,,"salmon brook, e. branch|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+"Salmon Brook, E. Branch",Granby,map,517,,reviewed,Covers several map sites: Untagged East Branch row; later reports say 'WTMA Class 3 & Open'.
+"Salmon Brook, E. Branch",Granby,map,9016,,reviewed,Covers several map sites: Untagged East Branch row; later reports say 'WTMA Class 3 & Open'.
+"Salmon Brook, E. Branch","Granby, E Granby",map,517,,reviewed,Covers several map sites: Untagged East Branch row; later reports say 'WTMA Class 3 & Open'.
+"Salmon Brook, E. Branch","Granby, E Granby",map,9016,,reviewed,Covers several map sites: Untagged East Branch row; later reports say 'WTMA Class 3 & Open'.
 "Salmon Brook, E. Branch - WTMA 3",Granby,map,517,,tagged,
-"Salmon Brook, E. Branch - WTMA Class 3 & Open","Granby, E Granby",pdf,,"salmon brook, e. branch - wtma class 3 & open|east granby,granby|none",reviewed,multiple: kept as PDF-only site per the 'never force a match' decision (candidates: 517 9016)
+"Salmon Brook, E. Branch - WTMA Class 3 & Open","Granby, E Granby",map,517,,reviewed,Covers several map sites: Row covers the WTMA and Open stretches together; map splits them.
+"Salmon Brook, E. Branch - WTMA Class 3 & Open","Granby, E Granby",map,9016,,reviewed,Covers several map sites: Row covers the WTMA and Open stretches together; map splits them.
 "Salmon Brook, W. Branch",Granby,map,1874,,exact,
 Salmon River - TMA,Colchester,map,4025,,tagged,
 Salmon River - TTA,"Colchester, East Hampton",map,1500,,tagged,
@@ -407,7 +419,7 @@ Whiting River,North Canaan,map,1912,,exact,
 Willimantic River (above TMA),Stafford,map,4032,,exact,
 Willimantic River (below TMA),"Mansfield, Coventry",map,1930,,exact,
 Willimantic River - TMA,"Tolland, Willington",map,4033,,tagged,
-Winchester Lake,Winchester,pdf,,winchester lake|winchester|none,reviewed,no_counterpart: kept as PDF-only site per the 'never force a match' decision (candidates: none)
+Winchester Lake,Winchester,report,,winchester-lake,reviewed,Not on DEEP's map; kept as a report-only site.
 Wononskopomuc Lake,Salisbury,map,8555,,exact,
 Wononskopomuc Lake - TML,Salisbury,map,8555,,tagged,
 Wyassup Lake,N. Stonington,map,8586,,exact,

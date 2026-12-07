@@ -38,6 +38,13 @@ seeds:
         pdf_towns: varchar
         site_source: varchar
         stock_no: integer
-        pdf_site_key: varchar
+        report_site_id: varchar
         match_method: varchar
+        note: varchar
+    report_sites:
+      +column_types:
+        report_site_id: varchar
+        site_name: varchar
+        site_type: varchar
+        towns_raw: varchar
         note: varchar

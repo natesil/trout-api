@@ -1,0 +1,40 @@
+version: 2
+
+seeds:
+  - name: pdf_site_crosswalk
+    description: >
+      Hand-maintained mapping from each (name, towns) spelling in DEEP's season
+      report PDFs to a site. One row per spelling and site: a report row covering
+      several map sites has several rows. Source of truth; edit directly.
+    columns:
+      - name: site_source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [map, report]
+      - name: stock_no
+        description: Map site, when site_source = 'map'. Must exist on the map.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_site')
+                field: stock_no
+      - name: report_site_id
+        description: Report-only site, when site_source = 'report'.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('report_sites')
+                field: report_site_id
+
+  - name: report_sites
+    description: Stocked waters in DEEP's season reports but not on its stocking map.
+    columns:
+      - name: report_site_id
+        data_tests: [unique, not_null]
+      - name: site_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [stream, lake]

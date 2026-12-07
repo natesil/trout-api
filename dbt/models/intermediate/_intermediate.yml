@@ -4,8 +4,8 @@ models:
   - name: int_pdf_stocking_events
     description: >
       One row per site per stocking date from DEEP's season report PDFs, with the
-      earliest report that printed it. site_source 'map' carries a stock_no;
-      'pdf' is a site with no single map counterpart, keyed by pdf_site_key.
+      earliest report that printed it. site_id is the stock_no for map sites and
+      the report_site_id for waters only in the reports.
     columns:
       - name: pdf_event_sk
         data_tests: [unique, not_null]
@@ -14,8 +14,14 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [map, pdf]
+                values: [map, report]
       - name: stock_date
         data_tests: [not_null]
       - name: first_source_file
         data_tests: [not_null]
+
+  - name: int_report_sites
+    description: Waters only in DEEP's season reports, shaped as one site version each.
+    columns:
+      - name: site_id
+        data_tests: [unique, not_null]

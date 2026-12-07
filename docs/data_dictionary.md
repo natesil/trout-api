@@ -5,7 +5,7 @@ Column types are enforced by dbt model contracts.
 
 | Table | Grain |
 |---|---|
-| [`fct_stocking_event`](#fct_stocking_event) | One row per site (stock_no) per stocking date. |
+| [`fct_stocking_event`](#fct_stocking_event) | One row per site (site_id) per stocking date. |
 | [`dim_site`](#dim_site) | One row per site (stock_no) per version (valid_from). |
 | [`bridge_site_town`](#bridge_site_town) | One row per site version (site_sk) per town. |
 | [`dim_town`](#dim_town) | One row per town. |
@@ -13,50 +13,65 @@ Column types are enforced by dbt model contracts.
 
 ## fct_stocking_event
 
-Stocking events. DEEP's map shows only each site's most recent stocking date, so an event is every distinct date a site has shown across the snapshots. Factless: DEEP publishes no fish counts or species per event.
+Stocking events from two sources. The map: DEEP's stocking map shows only each site's latest date, so every distinct date a site has shown in our snapshots is an event. The reports: DEEP's season report PDFs from Oct 2020 to Oct 2026, archived on the Wayback Machine, which list every date of a season. A date found in both is one event. Factless: DEEP publishes no fish counts per event.
 
-**Grain:** One row per site (stock_no) per stocking date.
+**Grain:** One row per site (site_id) per stocking date.
 
 | Column | Type | Description |
 |---|---|---|
-| `event_sk` | `varchar` | Surrogate key, md5 of stock_no and stock_date. |
-| `stock_no` | `integer` | DEEP's stocking number for the site (natural key of dim_site). |
-| `site_sk` | `varchar` | The site version (dim_site) in effect on first_seen_date, so the event carries the site's name, management and towns as they were when the date appeared. |
+| `event_sk` | `varchar` | Surrogate key, md5 of site_id and stock_date. |
+| `site_sk` | `varchar` | The site version (dim_site) in effect when the date was first published (first_seen_date or first_reported_as_of, whichever is earlier). Report dates from before our snapshots began use the site's first version. |
+| `site_id` | `varchar` | The site's natural key (dim_site.site_id). |
+| `stock_no` | `integer` | DEEP's stocking number. Null for sites only in the reports. |
 | `stock_date` | `date` | Date the site was stocked, as DEEP published it. |
-| `first_seen_date` | `date` | First snapshot that showed this date for the site. |
-| `detection_lag_days` | `bigint` | Days from stock_date to first_seen_date, i.e. how long DEEP took to publish the date. Null for baseline events, where the date was already there when the site was first seen. |
-| `prior_stock_date` | `date` | The site's previous stocking date, in the order the dates appeared. Null for the site's first event. |
-| `is_baseline` | `boolean` | True when the date was already present in the first snapshot that showed the site. Its starting state, not a change the pipeline saw happen. |
-| `is_possible_correction` | `boolean` | True when the date is earlier than prior_stock_date or within 3 days of it, which usually means DEEP fixed a typo rather than stocked again. |
+| `on_map` | `boolean` | True when a map snapshot showed this date for the site. |
+| `in_report` | `boolean` | True when a season report printed this date for the site. |
+| `first_seen_date` | `date` | First map snapshot that showed this date. Null when not on_map. |
+| `detection_lag_days` | `bigint` | Days from stock_date to first_seen_date: how long the map took to show the date. Only for map events we saw appear; null for baseline events and for report-only events. |
+| `prior_stock_date` | `date` | The site's previous stocking date from either source. Null for its earliest event. |
+| `is_baseline` | `boolean` | True when the date was already on the map in the first snapshot that showed the site: its starting state, not a change the pipeline saw happen. False for report-only events. |
+| `is_possible_correction` | `boolean` | Map events only: true when the date is earlier than the map's previous date for the site, or within 3 days of it, which usually means DEEP fixed a typo rather than stocked again. |
+| `first_reported_as_of` | `date` | "As of" date of the earliest report that printed this date. Null when not in_report. |
+| `report_file` | `varchar` | That report's file name: the Wayback Machine capture timestamp plus .pdf. Null when not in_report. |
+| `report_page` | `integer` | Page of that report where the date was printed. |
+| `report_site_name` | `varchar` | The site's name as that report printed it, e.g. "Quinebaug River" for a row covering several map sites. |
+| `report_towns` | `varchar` | The towns as that report printed them. |
+| `n_reports` | `bigint` | Number of report versions that printed this date (reports are cumulative through a season). |
+| `covers_multiple_sites` | `boolean` | True when every report row with this date covered several map sites at once (e.g. "Blackberry River - WTMA class 3 (and Open)"), so the report doesn't say which stretch was stocked. The event is repeated on each site it covers; count it once (by report_site_name, report_towns, stock_date) for statewide totals. |
+| `is_ice_stocking` | `boolean` | True when a report marked the date with an asterisk ("Dates with asterisks denote ice stocking"). |
+| `date_notes` | `varchar[]` | Notes printed in parentheses after the date, e.g. "Brook Trout". |
+| `source_conflict` | `varchar` | Where DEEP's map and reports disagree about this event. 'not_in_report': the map shows the date, but a surviving report covering it never printed it. 'after_map_last': a report printed the date, but a later map snapshot shows an earlier "last stocked" date. Null when they agree or only one source covers the date. |
 
 ## dim_site
 
-Stocking sites as type 2 slowly changing dimension. A new version starts whenever any attribute below changes between snapshots (name, towns, management, active flag, fish stamp rule, map link, ...). A site has one version until DEEP changes one of these, e.g. Macedonia Brook going from Wild Trout Management Area to Trout Park. For one row per site, filter is_current.
+Stocking sites as type 2 slowly changing dimension. A new version starts whenever any attribute below changes between snapshots (name, towns, management, active flag, fish stamp rule, map link, ...). A site has one version until DEEP changes one of these, e.g. Macedonia Brook going from Wild Trout Management Area to Trout Park. For one row per site, filter is_current. Also includes waters found only in DEEP's season reports (site_source = 'report'), one version each, with the map-only attributes null.
 
 **Grain:** One row per site (stock_no) per version (valid_from).
 
 | Column | Type | Description |
 |---|---|---|
-| `site_sk` | `varchar` | Surrogate key, md5 of stock_no and valid_from. |
-| `stock_no` | `integer` | DEEP's stocking number, the natural key. Stable across versions. |
+| `site_sk` | `varchar` | Surrogate key, md5 of stock_no and valid_from (map sites) or of the report site id. |
+| `site_id` | `varchar` | Natural key: the stock_no as text for map sites, a slug like "hopeville-pond" for report-only sites. Stable across versions. |
+| `site_source` | `varchar` | 'map' for sites on DEEP's stocking map; 'report' for waters that appear only in DEEP's season reports. |
+| `stock_no` | `integer` | DEEP's stocking number. Null for report-only sites. |
 | `site_name` | `varchar` | Site name as DEEP publishes it, e.g. "Beaver Brook (Barkhmsted)". |
 | `waterbody_name` | `varchar` | Name of the stream or lake the site is on, without the site's qualifier. |
 | `site_type` | `varchar` | 'stream' or 'lake'. |
 | `towns_display` | `varchar` | Towns as DEEP lists them, e.g. "Easton, Fairfield, Weston". For one row per town, use bridge_site_town. |
-| `deep_county` | `varchar` | County as DEEP publishes it. Wrong for some sites; see counties. |
+| `deep_county` | `varchar` | County as DEEP publishes it. Wrong for some sites; see counties. Null for report-only sites. |
 | `counties` | `varchar[]` | Actual counties, derived from the site's towns using Connecticut's eight historical counties (Census 2020), sorted. |
-| `county_matches_deep` | `boolean` | True when deep_county is one of the actual counties. |
+| `county_matches_deep` | `boolean` | True when deep_county is one of the actual counties. Null when deep_county is null. |
 | `watershed` | `varchar` | DEEP's watershed path, e.g. "CTR/Farmington". Null when DEEP leaves it blank. |
 | `basin` | `varchar` | Major basin from the first level of the watershed path, e.g. "Connecticut River". Null when watershed is null. |
 | `management` | `varchar` | DEEP management type, e.g. "No Special Management", "Trout Management Area", "Trout Park", "Wild Trout Management Area 3". |
 | `is_active` | `boolean` | DEEP's active-site flag. |
 | `fish_stamp_rule` | `varchar` | Trout and Salmon Stamp requirement: 'required_to_keep' (needed to keep trout) or 'required_to_fish' (needed to fish at all). Null if DEEP's link is missing or unrecognized. |
 | `map_url` | `varchar` | Link to DEEP's PDF map of the site, upgraded to https. |
-| `valid_from` | `date` | First snapshot with this version's attributes. |
+| `valid_from` | `date` | First snapshot with this version's attributes. For report-only sites, the first report that listed the site. |
 | `valid_to` | `date` | First snapshot of the next version (exclusive). Null for the current version. |
 | `is_current` | `boolean` | True for the site's latest version (valid_to is null). |
-| `last_seen_date` | `date` | Last snapshot that had this version. |
-| `is_listed` | `boolean` | True when this version is in the latest snapshot. False for sites DEEP has removed from the map. |
+| `last_seen_date` | `date` | Last snapshot that had this version. For report-only sites, the last report that listed the site. |
+| `is_listed` | `boolean` | True when this version is in the latest snapshot. False for sites DEEP has removed from the map and for report-only sites. |
 
 ## bridge_site_town
 

@@ -24,18 +24,21 @@ ATTRIBUTION = {
     "source_url": "https://experience.arcgis.com/experience/6c0723c5e1174e0c85197d0caee20bc7",
     "disclaimer": (
         "Unofficial; not affiliated with CT DEEP. Stocking history is derived from snapshots "
-        "of DEEP's published data, saved each time DEEP updates it. Check with DEEP before relying on it."
+        "of DEEP's published data, saved each time DEEP updates it, plus DEEP's season stocking reports "
+        "from October 2020 on, recovered from the Internet Archive. Check with DEEP before relying on it."
     ),
 }
 
-# Current, still-listed sites with their latest stocking. Shared by /sites and /sites/{n}.
+# Current sites with their latest stocking from either source (map or season
+# report). Map sites must still be on the map; report-only sites are always
+# current. Shared by /sites and /sites/{site_id}.
 SITES_SQL = """
 with last_event as (
-    select stock_no, max(stock_date) as last_stock_date
-    from fct_stocking_event group by stock_no
+    select site_id, max(stock_date) as last_stock_date
+    from fct_stocking_event group by site_id
 )
 select
-    s.stock_no, s.site_name, s.waterbody_name, s.site_type,
+    s.site_id, s.site_source, s.stock_no, s.site_name, s.waterbody_name, s.site_type,
     s.towns_display,
     (select list(t.town_name order by b.town_order)
        from bridge_site_town b join dim_town t using (town_sk)
@@ -45,8 +48,16 @@ select
     e.last_stock_date,
     current_date - e.last_stock_date as days_since_stocked
 from dim_site s
-left join last_event e using (stock_no)
-where s.is_current and s.is_listed
+left join last_event e using (site_id)
+where s.is_current and (s.is_listed or s.site_source = 'report')
+"""
+
+# Event columns returned by /sites/{site_id} and /events.
+EVENT_COLUMNS = """
+    e.stock_date, e.on_map, e.in_report, e.first_seen_date, e.detection_lag_days, e.prior_stock_date,
+    e.is_baseline, e.is_possible_correction, e.first_reported_as_of, e.report_file, e.report_page,
+    e.report_site_name, e.report_towns, e.covers_multiple_sites, e.is_ice_stocking, e.date_notes,
+    e.source_conflict
 """
 
 
@@ -111,8 +122,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 (select max(snapshot_date) from stg_snapshots) as latest_snapshot,
                 (select count(*) from stg_snapshots) as snapshot_count,
                 (select count(*) from dim_site where is_current and is_listed) as site_count,
+                (select count(*) from dim_site where site_source = 'report') as report_only_site_count,
                 (select count(*) from fct_stocking_event) as event_count,
-                (select count(*) from fct_stocking_event where not is_baseline) as detected_event_count
+                (select count(*) from fct_stocking_event where on_map and not is_baseline) as detected_event_count,
+                (select count(*) from fct_stocking_event where in_report) as report_event_count,
+                (select min(stock_date) from fct_stocking_event) as history_start,
+                (select count(distinct source_file) from stg_pdf_stockings) as report_count
             """
         )[0]
         build = store.current
@@ -126,10 +141,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         basin: str | None = None,
         active: bool | None = None,
         stocked_within_days: int | None = Query(None, ge=0),
+        include_report_sites: bool = Query(
+            False, description="Include waters found only in DEEP's season reports, not on its map"
+        ),
     ) -> dict[str, Any]:
         require_data()
         cached(response)
         where, params = [], []
+        if not include_report_sites:
+            where.append("site_source = 'map'")
         if type:
             where.append("site_type = ?"); params.append(type)
         if county:
@@ -145,27 +165,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rows = store.query(sql, params)
         return {"count": len(rows), "sites": rows}
 
-    @app.get("/sites/{stock_no}")
-    def site(stock_no: int, response: Response) -> dict[str, Any]:
+    @app.get("/sites/{site_id}")
+    def site(site_id: str, response: Response) -> dict[str, Any]:
+        """One site by DEEP stock number (e.g. 27) or report-only site id (e.g. hopeville-pond)."""
         require_data()
         cached(response)
-        found = store.query(f"select * from ({SITES_SQL}) where stock_no = ?", [stock_no])
+        found = store.query(f"select * from ({SITES_SQL}) where site_id = ?", [site_id])
         if not found:
             raise HTTPException(404, "No such site.")
         events = store.query(
-            """
-            select stock_date, first_seen_date, detection_lag_days, prior_stock_date,
-                   is_baseline, is_possible_correction
-            from fct_stocking_event where stock_no = ? order by stock_date desc
-            """,
-            [stock_no],
+            f"select {EVENT_COLUMNS} from fct_stocking_event e where e.site_id = ? order by e.stock_date desc",
+            [site_id],
         )
         history = store.query(
             """
             select valid_from, valid_to, site_name, management, is_active, fish_stamp_rule, towns_display
-            from dim_site where stock_no = ? order by valid_from
+            from dim_site where site_id = ? order by valid_from
             """,
-            [stock_no],
+            [site_id],
         )
         return {**found[0], "events": events, "history": history}
 
@@ -178,7 +195,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         county: str | None = None,
         basin: str | None = None,
         include_baseline: bool = Query(
-            True, description="Include dates already present when a site was first seen"
+            True, description="Include dates already present when a site was first seen on the map"
+        ),
+        source: Literal["map", "report"] | None = Query(
+            None, description="Only events seen on the map, or only events printed in a season report"
         ),
     ) -> dict[str, Any]:
         require_data()
@@ -196,10 +216,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             where.append("s.basin = ?"); params.append(basin)
         if not include_baseline:
             where.append("not e.is_baseline")
+        if source == "map":
+            where.append("e.on_map")
+        elif source == "report":
+            where.append("e.in_report")
         sql = f"""
-            select e.stock_no, s.site_name, s.site_type, s.towns_display, s.counties, s.basin,
-                   s.management, e.stock_date, e.first_seen_date, e.detection_lag_days,
-                   e.is_baseline, e.is_possible_correction, d.season
+            select e.site_id, s.site_source, e.stock_no, s.site_name, s.site_type, s.towns_display, s.counties,
+                   s.basin, s.management, {EVENT_COLUMNS}, d.season
             from fct_stocking_event e
             join dim_site s using (site_sk)
             join dim_date d on d.date_day = e.stock_date

@@ -14,6 +14,8 @@ def test_meta(client):
     assert body["snapshot_count"] == 3
     assert body["latest_snapshot"] == "2026-12-02"
     assert body["detected_event_count"] == 2
+    assert body["report_event_count"] > 3000
+    assert body["history_start"] < "2021-01-01"
     assert body["source"] == "Connecticut DEEP Inland Fisheries"
 
 
@@ -31,7 +33,9 @@ def test_site_detail(client):
     assert body["site_name"] == "Aspetuck River"
     assert body["towns"] == ["Easton", "Fairfield", "Weston"]
     assert body["last_stock_date"] == "2026-11-28"
-    assert len(body["events"]) == 2
+    map_events = [e for e in body["events"] if e["on_map"]]
+    assert [e["stock_date"] for e in map_events] == ["2026-11-28", "2026-03-11"]
+    assert any(e["in_report"] and e["report_file"] for e in body["events"])
 
 
 def test_site_not_found(client):
@@ -40,8 +44,27 @@ def test_site_not_found(client):
 
 def test_events_exclude_baseline(client):
     events = client.get("/events", params={"include_baseline": "false"}).json()["events"]
-    assert {e["stock_no"] for e in events} == {RESTOCKED, 5001}
     assert all(not e["is_baseline"] for e in events)
+    detected = [e for e in events if e["on_map"]]
+    assert {e["stock_no"] for e in detected} == {RESTOCKED, 5001}
+
+
+def test_events_source_filter(client):
+    events = client.get("/events", params={"source": "map", "include_baseline": "false"}).json()["events"]
+    assert {e["stock_no"] for e in events} == {RESTOCKED, 5001}
+    report = client.get("/events", params={"source": "report", "since": "2026-04-01", "until": "2026-04-30"}).json()
+    assert report["count"] > 0 and all(e["in_report"] for e in report["events"])
+
+
+def test_report_only_sites_are_opt_in(client):
+    default = {s["site_id"] for s in client.get("/sites").json()["sites"]}
+    assert "hopeville-pond" not in default
+    sites = client.get("/sites", params={"include_report_sites": "true"}).json()["sites"]
+    hopeville = next(s for s in sites if s["site_id"] == "hopeville-pond")
+    assert hopeville["site_source"] == "report" and hopeville["stock_no"] is None
+    body = client.get("/sites/hopeville-pond").json()
+    assert body["site_name"] == "Hopeville Pond" and body["events"]
+    assert all(e["in_report"] and not e["on_map"] for e in body["events"])
 
 
 def test_loading_returns_503(tmp_path):

@@ -6,6 +6,10 @@ CT DEEP's stocking map shows only each site's **most recent** stocking date. [tr
 saves a copy of DEEP's data every day. This service rebuilds a small warehouse from those copies and treats every
 new date a site shows as a stocking event.
 
+History before the daily copies began comes from DEEP's season stocking reports (PDFs from October 2020 on, recovered
+from the Internet Archive), which list every date of a season. `scripts/` holds the one-off extraction; its output is
+committed as dbt seeds, so the service never needs the PDFs.
+
 ## How it works
 
 1. On startup, and whenever `trout-data` gets a new commit (checked hourly), the service downloads the raw snapshots
@@ -20,8 +24,8 @@ The service keeps no state of its own: GitHub is the source of truth, and any co
 
 | Table | Grain |
 |---|---|
-| `fct_stocking_event` | one site stocked on one date (factless: DEEP publishes no fish counts) |
-| `dim_site` | one row per site version (type 2), including `deep_county` vs. actual `counties` |
+| `fct_stocking_event` | one site stocked on one date, from the map, the reports, or both (factless: DEEP publishes no fish counts) |
+| `dim_site` | one row per site version (type 2), including `deep_county` vs. actual `counties`, plus 7 waters found only in the reports |
 | `bridge_site_town` | site version × town, for sites that span several towns |
 | `dim_town` | 169 CT towns with county |
 | `dim_date` | one row per day, with stocking `season` |
@@ -35,13 +39,19 @@ flags the sites where the two differ.
 `is_baseline` marks dates that were already present the first time a site was seen. Those are its starting state,
 not a change the pipeline saw happen. `is_possible_correction` flags dates that moved backwards or changed within 3 days.
 
+Each event says where it came from (`on_map`, `in_report`) and, for report dates, which report and page printed it.
+The reports and the map don't divide rivers the same way: when one report row covers several map sites (e.g.
+"Blackberry River - WTMA class 3 (and Open)"), the date is attached to each of them with `covers_multiple_sites`.
+`source_conflict` marks the few dates where DEEP's map and reports disagree. The site mapping is a hand-reviewed
+seed, `dbt/seeds/pdf_site_crosswalk.csv`.
+
 ## Endpoints
 
 | | |
 |---|---|
-| `GET /sites` | current sites with their last stocking. Filters: `type`, `county`, `basin`, `active`, `stocked_within_days` |
-| `GET /sites/{stock_no}` | one site, with its events and attribute history |
-| `GET /events` | stocking events. Filters: `since`, `until`, `type`, `county`, `basin`, `include_baseline` |
+| `GET /sites` | current sites with their last stocking from either source. Filters: `type`, `county`, `basin`, `active`, `stocked_within_days`, `include_report_sites` |
+| `GET /sites/{site_id}` | one site (DEEP stock number, or a report-only id like `hopeville-pond`), with its events and attribute history |
+| `GET /events` | stocking events. Filters: `since`, `until`, `type`, `county`, `basin`, `include_baseline`, `source` (`map` or `report`) |
 | `GET /meta` | snapshot coverage, counts, data commit, attribution |
 | `GET /health` | 200 once data is loaded, 503 before |
 | `GET /docs` | OpenAPI docs |

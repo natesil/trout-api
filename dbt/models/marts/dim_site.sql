@@ -10,6 +10,8 @@ latest as (
 
 select
     v.site_sk,
+    v.site_id,
+    v.site_source,
     v.stock_no,
     v.site_name,
     v.waterbody_name,
@@ -17,7 +19,7 @@ select
     v.towns_raw as towns_display,
     v.deep_county,
     c.counties,
-    coalesce(list_contains(c.counties, v.deep_county), false) as county_matches_deep,
+    case when v.deep_county is not null then coalesce(list_contains(c.counties, v.deep_county), false) end as county_matches_deep,
     v.watershed,
     b.basin,
     v.management,
