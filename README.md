@@ -26,6 +26,8 @@ The service keeps no state of its own: GitHub is the source of truth, and any co
 | `dim_town` | 169 CT towns with county |
 | `dim_date` | one row per day, with stocking `season` |
 
+Every column, with its type and meaning, is in the [data dictionary](docs/data_dictionary.md).
+
 A site's `counties` come from its towns, using Connecticut's eight historical counties (Census 2020, the last
 vintage before planning regions replaced them). DEEP's own value is kept as `deep_county`, and `county_matches_deep`
 flags the sites where the two differ.
