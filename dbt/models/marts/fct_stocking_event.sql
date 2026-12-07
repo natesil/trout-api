@@ -121,6 +121,14 @@ versioned as (
 
 select
     md5(site_id || '|' || stock_date::varchar) as event_sk,
+    -- The real-world stocking. Same as event_sk, except that a report row
+    -- covering several map sites gives all of its site events one shared id,
+    -- so count(distinct stocking_id) counts that stocking once.
+    case
+        when covers_multiple_sites
+            then md5('report|' || report_site_name || '|' || report_towns || '|' || stock_date::varchar)
+        else md5(site_id || '|' || stock_date::varchar)
+    end as stocking_id,
     site_sk,
     site_id,
     stock_no,

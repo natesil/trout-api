@@ -24,6 +24,15 @@ models:
         data_type: varchar
         description: Surrogate key, md5 of site_id and stock_date.
         data_tests: [unique, not_null]
+      - name: stocking_id
+        data_type: varchar
+        description: >
+          Identifies the real-world stocking. Equal to event_sk, except when a
+          report row covered several map sites (covers_multiple_sites): those
+          site events share one stocking_id. Count events (event_sk) for
+          per-site questions and count(distinct stocking_id) for totals across
+          sites, so a combined row isn't counted once per site.
+        data_tests: [not_null]
       - name: site_sk
         data_type: varchar
         description: >
@@ -118,7 +127,7 @@ models:
           at once (e.g. "Blackberry River - WTMA class 3 (and Open)"), so the
           report doesn't say which stretch was stocked. The event is repeated on
           each site it covers; count it once (by report_site_name, report_towns,
-          stock_date) for statewide totals.
+          stock_date) for totals: count(distinct stocking_id).
       - name: is_ice_stocking
         data_type: boolean
         description: True when a report marked the date with an asterisk ("Dates with asterisks denote ice stocking").

@@ -54,7 +54,7 @@ where s.is_current and (s.is_listed or s.site_source = 'report')
 
 # Event columns returned by /sites/{site_id} and /events.
 EVENT_COLUMNS = """
-    e.stock_date, e.on_map, e.in_report, e.first_seen_date, e.detection_lag_days, e.prior_stock_date,
+    e.stock_date, e.stocking_id, e.on_map, e.in_report, e.first_seen_date, e.detection_lag_days, e.prior_stock_date,
     e.is_baseline, e.is_possible_correction, e.first_reported_as_of, e.report_file, e.report_page,
     e.report_site_name, e.report_towns, e.covers_multiple_sites, e.is_ice_stocking, e.date_notes,
     e.source_conflict
@@ -124,12 +124,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 (select count(distinct site_id) from dim_site where is_current and is_listed) as site_count,
                 (select count(distinct site_id) from dim_site where site_source = 'report') as report_only_site_count,
                 -- Events are per site: a report row covering several map sites
-                -- counts once per site. stocking_count counts it once.
+                -- is one event per site but one stocking (stocking_id).
                 (select count(distinct event_sk) from fct_stocking_event) as event_count,
-                (select count(distinct case when covers_multiple_sites
-                                            then 'row|' || report_site_name || '|' || report_towns || '|' || stock_date
-                                            else event_sk end)
-                   from fct_stocking_event) as stocking_count,
+                (select count(distinct stocking_id) from fct_stocking_event) as stocking_count,
                 (select count(distinct event_sk) from fct_stocking_event where on_map and not is_baseline) as detected_event_count,
                 (select count(distinct event_sk) from fct_stocking_event where in_report) as report_event_count,
                 (select min(stock_date) from fct_stocking_event) as history_start,
