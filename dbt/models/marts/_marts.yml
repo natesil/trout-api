@@ -1,61 +1,36 @@
 version: 2
 
+# Data dictionary for the consumption layer (the tables the API reads).
+# Every column has a data_type and a description; contracts are enforced, so the
+# build fails if a model's actual columns or types stop matching this file.
+# docs/data_dictionary.md is generated from this file:
+#   python scripts/gen_data_dictionary.py
+
 models:
-  - name: dim_site
-    description: Stocking sites, one row per version (type 2 slowly changing dimension).
-    columns:
-      - name: site_sk
-        data_tests: [unique, not_null]
-      - name: stock_no
-        description: DEEP's stocking number, the natural key.
-        data_tests: [not_null]
-      - name: deep_county
-        description: County as DEEP publishes it. Wrong for some sites; see counties.
-      - name: counties
-        description: Actual counties, derived from the site's towns (Census 2020).
-      - name: county_matches_deep
-        description: True when deep_county is one of the actual counties.
-      - name: basin
-        description: Major basin from the first level of the watershed path.
-      - name: is_listed
-        description: Present in the latest snapshot.
-
-  - name: dim_town
-    columns:
-      - name: town_sk
-        data_tests: [unique, not_null]
-      - name: town_name
-        data_tests: [unique, not_null]
-
-  - name: bridge_site_town
-    description: Site version to town, for sites spanning several towns.
-    columns:
-      - name: site_sk
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_site')
-                field: site_sk
-      - name: town_sk
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_town')
-                field: town_sk
-
-  - name: dim_date
-    columns:
-      - name: date_day
-        data_tests: [unique, not_null]
-
   - name: fct_stocking_event
-    description: Factless fact, one row per site stocked on one date.
+    description: >
+      Stocking events. DEEP's map shows only each site's most recent stocking date,
+      so an event is every distinct date a site has shown across the snapshots.
+      Factless: DEEP publishes no fish counts or species per event.
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per site (stock_no) per stocking date.
     columns:
       - name: event_sk
+        data_type: varchar
+        description: Surrogate key, md5 of stock_no and stock_date.
         data_tests: [unique, not_null]
+      - name: stock_no
+        data_type: integer
+        description: DEEP's stocking number for the site (natural key of dim_site).
+        data_tests: [not_null]
       - name: site_sk
+        data_type: varchar
+        description: >
+          The site version (dim_site) in effect on first_seen_date, so the event
+          carries the site's name, management and towns as they were when the date
+          appeared.
         data_tests:
           - not_null
           - relationships:
@@ -63,6 +38,8 @@ models:
                 to: ref('dim_site')
                 field: site_sk
       - name: stock_date
+        data_type: date
+        description: Date the site was stocked, as DEEP published it.
         data_tests:
           - not_null
           - relationships:
@@ -70,8 +47,207 @@ models:
                 to: ref('dim_date')
                 field: date_day
       - name: first_seen_date
+        data_type: date
+        description: First snapshot that showed this date for the site.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_day
+      - name: detection_lag_days
+        data_type: bigint
+        description: >
+          Days from stock_date to first_seen_date, i.e. how long DEEP took to publish
+          the date. Null for baseline events, where the date was already there when
+          the site was first seen.
+      - name: prior_stock_date
+        data_type: date
+        description: >
+          The site's previous stocking date, in the order the dates appeared. Null
+          for the site's first event.
+      - name: is_baseline
+        data_type: boolean
+        description: >
+          True when the date was already present in the first snapshot that showed
+          the site. Its starting state, not a change the pipeline saw happen.
+      - name: is_possible_correction
+        data_type: boolean
+        description: >
+          True when the date is earlier than prior_stock_date or within 3 days of
+          it, which usually means DEEP fixed a typo rather than stocked again.
+
+  - name: dim_site
+    description: >
+      Stocking sites as type 2 slowly changing dimension. A new version starts
+      whenever any attribute below changes between snapshots (name, towns,
+      management, active flag, fish stamp rule, map link, ...).
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per site (stock_no) per version (valid_from).
+    columns:
+      - name: site_sk
+        data_type: varchar
+        description: Surrogate key, md5 of stock_no and valid_from.
+        data_tests: [unique, not_null]
+      - name: stock_no
+        data_type: integer
+        description: DEEP's stocking number, the natural key. Stable across versions.
+        data_tests: [not_null]
+      - name: site_name
+        data_type: varchar
+        description: Site name as DEEP publishes it, e.g. "Beaver Brook (Barkhmsted)".
+      - name: waterbody_name
+        data_type: varchar
+        description: Name of the stream or lake the site is on, without the site's qualifier.
+      - name: site_type
+        data_type: varchar
+        description: "'stream' or 'lake'."
+      - name: towns_display
+        data_type: varchar
+        description: >
+          Towns as DEEP lists them, e.g. "Easton, Fairfield, Weston". For one row
+          per town, use bridge_site_town.
+      - name: deep_county
+        data_type: varchar
+        description: County as DEEP publishes it. Wrong for some sites; see counties.
+      - name: counties
+        data_type: varchar[]
+        description: >
+          Actual counties, derived from the site's towns using Connecticut's eight
+          historical counties (Census 2020), sorted.
+      - name: county_matches_deep
+        data_type: boolean
+        description: True when deep_county is one of the actual counties.
+      - name: watershed
+        data_type: varchar
+        description: DEEP's watershed path, e.g. "CTR/Farmington". Null when DEEP leaves it blank.
+      - name: basin
+        data_type: varchar
+        description: >
+          Major basin from the first level of the watershed path, e.g.
+          "Connecticut River". Null when watershed is null.
+      - name: management
+        data_type: varchar
+        description: >
+          DEEP management type, e.g. "No Special Management", "Trout Management
+          Area", "Trout Park", "Wild Trout Management Area 3".
+      - name: is_active
+        data_type: boolean
+        description: DEEP's active-site flag.
+      - name: fish_stamp_rule
+        data_type: varchar
+        description: >
+          Trout and Salmon Stamp requirement: 'required_to_keep' (needed to keep
+          trout) or 'required_to_fish' (needed to fish at all). Null if DEEP's link
+          is missing or unrecognized.
+      - name: map_url
+        data_type: varchar
+        description: Link to DEEP's PDF map of the site, upgraded to https.
+      - name: valid_from
+        data_type: date
+        description: First snapshot with this version's attributes.
+      - name: valid_to
+        data_type: date
+        description: >
+          First snapshot of the next version (exclusive). Null for the current
+          version.
+      - name: is_current
+        data_type: boolean
+        description: True for the site's latest version (valid_to is null).
+      - name: last_seen_date
+        data_type: date
+        description: Last snapshot that had this version.
+      - name: is_listed
+        data_type: boolean
+        description: >
+          True when this version is in the latest snapshot. False for sites DEEP
+          has removed from the map.
+
+  - name: bridge_site_town
+    description: >
+      Links site versions to towns. Many sites span several towns, so filter or
+      group by town through this table rather than parsing towns_display.
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per site version (site_sk) per town.
+    columns:
+      - name: site_sk
+        data_type: varchar
+        description: Site version (dim_site).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_site')
+                field: site_sk
+      - name: town_sk
+        data_type: varchar
+        description: Town (dim_town).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_town')
+                field: town_sk
+      - name: town_order
+        data_type: bigint
+        description: Position of the town in DEEP's town list, starting at 1.
+
+  - name: dim_town
+    description: Connecticut's 169 towns. DEEP's spelling variants and village names are resolved to these.
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per town.
+    columns:
+      - name: town_sk
+        data_type: varchar
+        description: Surrogate key, md5 of town_name.
+        data_tests: [unique, not_null]
+      - name: town_name
+        data_type: varchar
+        description: Official town name.
+        data_tests: [unique, not_null]
+      - name: county
+        data_type: varchar
+        description: Historical county (one of eight, Census 2020).
+
+  - name: dim_date
+    description: Calendar from the earliest stocking date to the latest snapshot.
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per day.
+    columns:
+      - name: date_day
+        data_type: date
+        description: The day.
+        data_tests: [unique, not_null]
+      - name: year
+        data_type: bigint
+        description: Calendar year.
+      - name: month
+        data_type: bigint
+        description: Month number, 1 to 12.
+      - name: month_name
+        data_type: varchar
+        description: Month name, e.g. "April".
+      - name: iso_week
+        data_type: bigint
+        description: ISO week of the year.
+      - name: day_of_week
+        data_type: bigint
+        description: ISO day of week, 1 (Monday) to 7 (Sunday).
+      - name: day_name
+        data_type: varchar
+        description: Day name, e.g. "Saturday".
+      - name: is_weekend
+        data_type: boolean
+        description: True on Saturday and Sunday.
+      - name: season
+        data_type: varchar
+        description: >
+          Stocking season: 'spring' (March to June), 'fall' (September to
+          November), otherwise 'off'.
