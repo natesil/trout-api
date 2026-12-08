@@ -49,12 +49,16 @@ seed, `dbt/seeds/pdf_site_crosswalk.csv`.
 
 | | |
 |---|---|
-| `GET /sites` | current sites with their last stocking from either source. Filters: `type`, `county`, `basin`, `active`, `stocked_within_days`, `include_report_sites` |
-| `GET /sites/{site_id}` | one site (DEEP stock number, or a report-only id like `hopeville-pond`), with its events and attribute history |
+| `GET /sites` | current sites with their last stocking from either source, plus `stats` (headline numbers) and `breakdowns` (site counts by basin, county, management, type) over exactly those sites. Site filters\*, `stocked_within_days`, `sort` (`site_name`, `site_type`, `towns`, `management`, `last_stock_date`) and `order` |
+| `GET /sites/{site_id}` | one site (DEEP stock number, or a report-only id like `hopeville-pond`), with its events (newest first; page with `limit` / `offset`, total in `event_count`) and attribute history |
+| `GET /recent` | sites stocked in the last `days` (default 14), newest first; if none, the `fallback` most recent instead. Site filters\* |
+| `GET /history` | chart data: report `coverage` by season, a `heatmap` of the most-stocked sites by complete season, a 12-month `timeline` of the busiest sites, and spring `pace` (stockings so far, Feb 11 to Jun 30). Site filters\* |
 | `GET /events` | stocking events. Filters: `since`, `until`, `type`, `county`, `basin`, `include_baseline`, `source` (`map` or `report`) |
 | `GET /meta` | snapshot coverage, counts, data commit, attribution |
 | `GET /health` | 200 once data is loaded, 503 before |
 | `GET /docs` | OpenAPI docs |
+
+\* Site filters, shared by `/sites`, `/recent` and `/history`: `type`, `county`, `basin`, `management`, `active`, `include_report_sites`, `q` (site name or town contains).
 
 Rate limits: 30 requests/min per IP and 100/min in total. Responses can be cached for an hour.
 
