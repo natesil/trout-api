@@ -4,6 +4,7 @@ with bounds as (
     select
         least(
             (select min(last_stock_date) from {{ ref('stg_site_snapshots') }}),
+            (select min(stock_date) from {{ ref('int_pdf_stocking_events') }}),
             (select min(snapshot_date) from {{ ref('stg_snapshots') }})
         ) as lo,
         (select max(snapshot_date) from {{ ref('stg_snapshots') }}) as hi

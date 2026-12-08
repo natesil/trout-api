@@ -19,3 +19,32 @@ seeds:
       +column_types: {raw_spelling: varchar, town_name: varchar, note: varchar}
     watershed_basins:
       +column_types: {code: varchar, basin: varchar}
+    # One-off backfill from DEEP's season report PDFs (scripts/build_pdf_seeds.py).
+    pdf_report_rows:
+      +column_types:
+        source_file: varchar
+        as_of: date
+        page: integer
+        y: double
+        table: integer
+        name: varchar
+        name_note: varchar
+        town: varchar
+        dates: varchar
+        notes: varchar
+    pdf_site_crosswalk:
+      +column_types:
+        pdf_name: varchar
+        pdf_towns: varchar
+        site_source: varchar
+        stock_no: integer
+        report_site_id: varchar
+        match_method: varchar
+        note: varchar
+    report_sites:
+      +column_types:
+        report_site_id: varchar
+        site_name: varchar
+        site_type: varchar
+        towns_raw: varchar
+        note: varchar

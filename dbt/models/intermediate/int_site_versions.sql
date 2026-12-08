@@ -55,10 +55,19 @@ versions as (
         any_value(map_url) as map_url
     from numbered
     group by stock_no, version_no
+),
+
+map_versions as (
+    select
+        md5(stock_no::varchar || '|' || valid_from::varchar) as site_sk,
+        stock_no::varchar as site_id,
+        'map' as site_source,
+        *,
+        lead(valid_from) over (partition by stock_no order by valid_from) as valid_to
+    from versions
 )
 
-select
-    md5(stock_no::varchar || '|' || valid_from::varchar) as site_sk,
-    *,
-    lead(valid_from) over (partition by stock_no order by valid_from) as valid_to
-from versions
+-- Waters only in DEEP's season reports join here as one version each.
+select * from map_versions
+union all by name
+select * from {{ ref('int_report_sites') }}
