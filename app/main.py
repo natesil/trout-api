@@ -78,8 +78,7 @@ select
     (select {{'date': last_stock_date, 'site_id': site_id, 'site_name': site_name}}
        from sites where last_stock_date is not null
        order by last_stock_date desc, site_name limit 1) as most_recent,
-    -- A report row covering several map sites is one stocking (stocking_id).
-    (select count(distinct stocking_id) from ev) as stockings_all_time,
+    (select count(distinct event_sk) from ev) as stockings_all_time,
     (select min(stock_date) from ev) as earliest_stock_date,
     (select min(stock_date) from ev where in_report) as reports_start,
     (select {{'site_id': c.site_id, 'site_name': s.site_name, 'stockings': c.n}}
@@ -220,7 +219,7 @@ class SiteFilters:
 
 # Event columns returned by /sites/{site_id} and /events.
 EVENT_COLUMNS = """
-    e.stock_date, e.stocking_id, e.on_map, e.in_report, e.first_seen_date, e.detection_lag_days, e.prior_stock_date,
+    e.stock_date, e.on_map, e.in_report, e.first_seen_date, e.detection_lag_days, e.prior_stock_date,
     e.is_baseline, e.is_possible_correction, e.first_reported_as_of, e.report_file, e.report_page,
     e.report_site_name, e.report_towns, e.covers_multiple_sites, e.is_ice_stocking, e.date_notes,
     e.source_conflict,
@@ -303,10 +302,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 (select count(distinct snapshot_date) from stg_snapshots) as snapshot_count,
                 (select count(distinct site_id) from dim_site where is_current and is_listed) as site_count,
                 (select count(distinct site_id) from dim_site where site_source = 'report') as report_only_site_count,
-                -- Events are per site: a report row covering several map sites
-                -- is one event per site but one stocking (stocking_id).
                 (select count(distinct event_sk) from fct_stocking_event) as event_count,
-                (select count(distinct stocking_id) from fct_stocking_event) as stocking_count,
                 (select count(distinct event_sk) from fct_stocking_event where on_map and not is_baseline) as detected_event_count,
                 (select count(distinct event_sk) from fct_stocking_event where in_report) as report_event_count,
                 -- The oldest date from any source (a map "last stocked" date can be
@@ -437,14 +433,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
         # Season pace: stockings so far through each complete spring (see
-        # SPRING_SQL). A report row covering several sites counts once.
+        # SPRING_SQL).
         spring = spring_window()
         complete = spring["years"]
         pace = store.query(
             f"""
             with ev as ({events}),
             daily as (
-                select year(stock_date) as year, stock_date, count(distinct stocking_id) as n
+                select year(stock_date) as year, stock_date, count(distinct event_sk) as n
                 from ev
                 where year(stock_date) in (select unnest(?::integer[]))
                   and strftime(stock_date, '%m-%d') between ? and '06-30'
