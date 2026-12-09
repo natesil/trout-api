@@ -19,8 +19,7 @@ Stocking events from two sources. The map: DEEP's stocking map shows only each s
 
 | Column | Type | Description |
 |---|---|---|
-| `event_sk` | `varchar` | Surrogate key, md5 of site_id and stock_date. |
-| `stocking_id` | `varchar` | Identifies the real-world stocking. Equal to event_sk, except when a report row covered several map sites (covers_multiple_sites): those site events share one stocking_id. Count events (event_sk) for per-site questions and count(distinct stocking_id) for totals across sites, so a combined row isn't counted once per site. |
+| `event_sk` | `varchar` | Surrogate key, md5 of site_id and stock_date. One stocking is one site on one date, so count(distinct event_sk) counts stockings, per site or statewide. |
 | `site_sk` | `varchar` | The site version (dim_site) in effect when the date was first published (first_seen_date or first_reported_as_of, whichever is earlier). Report dates from before our snapshots began use the site's first version. |
 | `site_id` | `varchar` | The site's natural key (dim_site.site_id). |
 | `stock_no` | `integer` | DEEP's stocking number. Null for sites only in the reports. |
@@ -38,7 +37,7 @@ Stocking events from two sources. The map: DEEP's stocking map shows only each s
 | `report_site_name` | `varchar` | The site's name as that report printed it, e.g. "Quinebaug River" for a row covering several map sites. |
 | `report_towns` | `varchar` | The towns as that report printed them. |
 | `n_reports` | `bigint` | Number of report versions that printed this date (reports are cumulative through a season). |
-| `covers_multiple_sites` | `boolean` | True when every report row with this date covered several map sites at once (e.g. "Blackberry River - WTMA class 3 (and Open)"), so the report doesn't say which stretch was stocked. The event is repeated on each site it covers; count it once (by report_site_name, report_towns, stock_date) for totals: count(distinct stocking_id). |
+| `covers_multiple_sites` | `boolean` | True when every report row with this date covered several map sites at once (e.g. "Blackberry River - WTMA class 3 (and Open)"), so the report doesn't say which stretch was stocked. The date goes on each site it covers and counts as a stocking on each, the same as the map would show it; report_site_name and report_file trace it back to the one report row. |
 | `is_ice_stocking` | `boolean` | True when a report marked the date with an asterisk ("Dates with asterisks denote ice stocking"). |
 | `date_notes` | `varchar[]` | Notes printed in parentheses after the date, e.g. "Brook Trout". |
 | `source_conflict` | `varchar` | Where DEEP's map and reports disagree about this event. 'not_in_report': the map shows the date, but a surviving report covering it never printed it. 'after_map_last': a report printed the date, but a later map snapshot shows an earlier "last stocked" date. Null when they agree or only one source covers the date. |

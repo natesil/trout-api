@@ -18,8 +18,8 @@ def test_meta(client):
     assert body["report_event_count"] > 3000
     assert body["reports_start"] < "2021-01-01"
     assert body["earliest_stock_date"] <= body["reports_start"]
-    # Combined report rows count once per site in event_count, once overall in stocking_count.
-    assert body["event_count"] - body["stocking_count"] == 95 - 46
+    # One stocking is one site on one date: no second, coarser count.
+    assert "stocking_count" not in body
     assert body["source"] == "Connecticut DEEP Inland Fisheries"
 
 
@@ -109,13 +109,14 @@ def test_stats_describe_exactly_the_listed_sites(client):
     )
 
 
-def test_stats_count_combined_report_rows_once(client):
-    # Blackberry WTMA (149) and Open (9012) share every combined-row stocking.
+def test_stats_count_combined_report_rows_per_site(client):
+    # A combined report row (Blackberry WTMA 149 and Open 9012) counts once per
+    # stretch, the same as two map dates would.
     both = client.get("/sites", params={"q": "blackberry"}).json()["stats"]["stockings_all_time"]
     events = sum(
-        len(client.get(f"/sites/{n}").json()["events"]) for n in (149, 9012)
+        client.get(f"/sites/{n}").json()["event_count"] for n in (149, 9012)
     )
-    assert both < events
+    assert both == events
 
 
 def test_stats_spring_start(client):

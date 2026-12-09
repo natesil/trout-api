@@ -120,15 +120,10 @@ versioned as (
 )
 
 select
+    -- One stocking is one site on one date, whichever source it came from. A
+    -- report row covering several map sites is one stocking per site it covers,
+    -- the same as the map would show it (covers_multiple_sites keeps the trace).
     md5(site_id || '|' || stock_date::varchar) as event_sk,
-    -- The real-world stocking. Same as event_sk, except that a report row
-    -- covering several map sites gives all of its site events one shared id,
-    -- so count(distinct stocking_id) counts that stocking once.
-    case
-        when covers_multiple_sites
-            then md5('report|' || report_site_name || '|' || report_towns || '|' || stock_date::varchar)
-        else md5(site_id || '|' || stock_date::varchar)
-    end as stocking_id,
     site_sk,
     site_id,
     stock_no,
