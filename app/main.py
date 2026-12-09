@@ -86,12 +86,14 @@ select
        from counts c join sites s using (site_id)
        order by c.n desc, s.site_name limit 1) as most_stocked,
     -- When a typical site gets its first spring fish: the median over every
-    -- (site, year) first date, with the middle half as a range. Days of the
-    -- year are shown as month-day (MM-DD).
+    -- (site, year) first date, with the middle half as a range, shown as
+    -- month-day (MM-DD). Each date is moved onto one leap reference year
+    -- (2000) before taking quantiles, so Feb 29 is a valid date and nothing
+    -- after it shifts by a day (day-of-year counts differ in leap years).
     (select {{
-        'typical': strftime(date '2001-01-01' + cast(quantile_disc(dayofyear(first_date), 0.5) - 1 as integer), '%m-%d'),
-        'early': strftime(date '2001-01-01' + cast(quantile_disc(dayofyear(first_date), 0.25) - 1 as integer), '%m-%d'),
-        'late': strftime(date '2001-01-01' + cast(quantile_disc(dayofyear(first_date), 0.75) - 1 as integer), '%m-%d'),
+        'typical': strftime(quantile_disc(make_date(2000, month(first_date), day(first_date)), 0.5), '%m-%d'),
+        'early': strftime(quantile_disc(make_date(2000, month(first_date), day(first_date)), 0.25), '%m-%d'),
+        'late': strftime(quantile_disc(make_date(2000, month(first_date), day(first_date)), 0.75), '%m-%d'),
         'site_years': count(*),
         'years': list(distinct year order by year)
      }} from spring_firsts having count(*) > 0) as spring_start
