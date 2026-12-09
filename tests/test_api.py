@@ -1,7 +1,8 @@
+import duckdb
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.main import create_app
+from app.main import STATS_SQL, create_app
 from conftest import RESTOCKED
 
 
@@ -122,6 +123,27 @@ def test_stats_spring_start(client):
     assert spring["early"] <= spring["typical"] <= spring["late"]
     assert 2023 not in spring["years"]  # no surviving spring 2023 report
     assert spring["site_years"] > 1000
+
+
+def test_spring_start_month_day_is_leap_safe():
+    # The spring_start quantile expression from STATS_SQL, run on single dates.
+    # Through day-of-year, 2024-03-20 (day 80 in a leap year) came out 03-21.
+    expr = "strftime(quantile_disc(make_date(2000, month(first_date), day(first_date)), 0.5), '%m-%d')"
+    assert expr in STATS_SQL
+    con = duckdb.connect()
+    for day, expected in [
+        ("2024-02-29", "02-29"),
+        ("2024-03-20", "03-20"),
+        ("2023-03-20", "03-20"),
+        ("2024-01-15", "01-15"),
+    ]:
+        got = con.execute(f"select {expr} from (select date '{day}' as first_date)").fetchone()[0]
+        assert got == expected, day
+    # Across years, the median is taken on the month-day, not the day count.
+    got = con.execute(
+        f"select {expr} from (values (date '2023-03-19'), (date '2024-03-20'), (date '2025-03-21')) t(first_date)"
+    ).fetchone()[0]
+    assert got == "03-20"
 
 
 def test_stats_empty_filter(client):
