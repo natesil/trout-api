@@ -159,3 +159,8 @@ Calendar from the earliest stocking date through the end of the year after the l
 | `season` | `varchar` | Stocking season: 'spring' from the spring_start var (Feb 11) to June 30, otherwise 'fall'. Fall runs July 1 to Feb 10, so winter stockings count with the fall season DEEP's fall/winter reports list them in. |
 | `season_year` | `bigint` | The year the season starts in. Jan 1 to Feb 10 belong to the previous year's fall. |
 | `season_key` | `varchar` | season_year and season, e.g. "2025-fall". |
+| `season_coverage` | `varchar` | How much of this day's season the surviving reports cover: 'complete' (the last report is from May 15 or later for spring, Nov 15 or later or a Jan/Feb winter report for fall), 'partial' (an earlier report only), or 'missing' (no report survived). |
+| `season_reported_through` | `date` | The "as of" date of the season's last surviving report. Null when missing. |
+| `covered_by_reports` | `boolean` | True when the reports cover this day: its season is complete, or partial and the day is on or before season_reported_through. |
+| `covered_by_map` | `boolean` | True between the first and latest map snapshot, when every new map date was captured. |
+| `is_covered` | `boolean` | True when the data for this day is complete (covered_by_reports or covered_by_map), so no stocking on this day means none happened. False means no stocking may only mean none was recorded. |

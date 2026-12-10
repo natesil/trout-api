@@ -384,3 +384,31 @@ models:
       - name: season_key
         data_type: varchar
         description: season_year and season, e.g. "2025-fall".
+      - name: season_coverage
+        data_type: varchar
+        description: >
+          How much of this day's season the surviving reports cover: 'complete'
+          (the last report is from May 15 or later for spring, Nov 15 or later or
+          a Jan/Feb winter report for fall), 'partial' (an earlier report only),
+          or 'missing' (no report survived).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [complete, partial, missing]
+      - name: season_reported_through
+        data_type: date
+        description: The "as of" date of the season's last surviving report. Null when missing.
+      - name: covered_by_reports
+        data_type: boolean
+        description: >
+          True when the reports cover this day: its season is complete, or
+          partial and the day is on or before season_reported_through.
+      - name: covered_by_map
+        data_type: boolean
+        description: True between the first and latest map snapshot, when every new map date was captured.
+      - name: is_covered
+        data_type: boolean
+        description: >
+          True when the data for this day is complete (covered_by_reports or
+          covered_by_map), so no stocking on this day means none happened.
+          False means no stocking may only mean none was recorded.
