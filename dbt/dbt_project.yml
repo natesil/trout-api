@@ -7,6 +7,15 @@ seed-paths: ["seeds"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
 
+vars:
+  # When spring starts, as month-day; dim_date's season columns are built from
+  # it. Chosen by hand from the surviving spring reports: 2/11 is the earliest
+  # pre-season stocking (2021; 2024 began 2/21, 2025 on 2/24). Spring reports
+  # also carry winter stockings (the 2022 report runs from 12/9, and
+  # 2/3-2/5/2025 also appear in the winter report), and nothing in a report
+  # marks where winter ends, so the date can't be derived.
+  spring_start: "02-11"
+
 models:
   trout:
     +materialized: table

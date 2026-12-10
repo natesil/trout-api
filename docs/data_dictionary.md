@@ -142,7 +142,7 @@ Connecticut's 169 towns. DEEP's spelling variants and village names are resolved
 
 ## dim_date
 
-Calendar from the earliest stocking date to the latest snapshot.
+Calendar from the earliest stocking date through the end of the year after the latest snapshot, and the one place the stocking seasons are defined. Join stock_date here for a stocking's season.
 
 **Grain:** One row per day.
 
@@ -156,4 +156,6 @@ Calendar from the earliest stocking date to the latest snapshot.
 | `day_of_week` | `bigint` | ISO day of week, 1 (Monday) to 7 (Sunday). |
 | `day_name` | `varchar` | Day name, e.g. "Saturday". |
 | `is_weekend` | `boolean` | True on Saturday and Sunday. |
-| `season` | `varchar` | Stocking season: 'spring' (March to June), 'fall' (September to November), otherwise 'off'. |
+| `season` | `varchar` | Stocking season: 'spring' from the spring_start var (Feb 11) to June 30, otherwise 'fall'. Fall runs July 1 to Feb 10, so winter stockings count with the fall season DEEP's fall/winter reports list them in. |
+| `season_year` | `bigint` | The year the season starts in. Jan 1 to Feb 10 belong to the previous year's fall. |
+| `season_key` | `varchar` | season_year and season, e.g. "2025-fall". |

@@ -59,14 +59,15 @@ STATS_SQL = """
 with sites as ({sites}),
 ev as (select e.* from fct_stocking_event e join sites using (site_id)),
 spring_firsts as (
-    -- Each site's first spring stocking in each complete spring (see
-    -- SPRING_SQL), from the season reports only: they list every stocking, so
-    -- a first date is right for every complete spring.
-    select site_id, year(stock_date) as year, min(stock_date) as first_date
+    -- Each site's first spring stocking in each complete spring (seasons come
+    -- from dim_date), from the season reports only: they list every stocking,
+    -- so a first date is right for every complete spring.
+    select ev.site_id, d.season_year as year, min(ev.stock_date) as first_date
     from ev
-    where in_report
-      and year(stock_date) in (select unnest(?::integer[]))
-      and strftime(stock_date, '%m-%d') between ? and '06-30'
+    join dim_date d on d.date_day = ev.stock_date
+    where ev.in_report
+      and d.season = 'spring'
+      and d.season_year in (select unnest(?::integer[]))
     group by 1, 2
 ),
 counts as (
@@ -151,23 +152,6 @@ from status group by year order by year
 """
 
 
-# When spring starts, as month-day. Chosen by hand from the surviving spring
-# reports: 2/11 is the earliest pre-season stocking (2021; 2024 began 2/21,
-# 2025 on 2/24). Spring reports also carry winter stockings (the 2022 report
-# runs from 12/9, and 2/3-2/5/2025 also appear in the winter report), and
-# nothing in a report marks where winter ends, so the date can't be derived.
-# Every year's spring runs from this day to June 30.
-SPRING_START = "02-11"
-
-# Which season a date ({d}) falls in: spring is SPRING_START to June 30; fall
-# is July 1 to the day before SPRING_START, so winter stockings count with the
-# fall season that DEEP's fall/winter reports list them in. A fall season is
-# named for the year it starts in.
-SEASON_SQL = (
-    "(case when strftime({d}, '%m-%d') >= '" + SPRING_START + "' and month({d}) <= 6"
-    " then 'spring' else 'fall' end)"
-)
-SEASON_YEAR_SQL = "(case when strftime({d}, '%m-%d') < '" + SPRING_START + "' then year({d}) - 1 else year({d}) end)"
 
 
 @dataclass
@@ -277,10 +261,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def spring_window() -> dict[str, Any]:
         """Spring as stats and charts use it: the start day (MM-DD, through
-        June 30) and the springs whose reports are complete."""
+        June 30, from dim_date) and the springs whose reports are complete."""
         coverage = store.query(COVERAGE_SQL)
+        start = store.query("select min(strftime(date_day, '%m-%d')) as start from dim_date where season = 'spring'")[0]
         return {
-            "start": SPRING_START,
+            "start": start["start"],
             "years": [c["year"] for c in coverage if c["spring"]["status"] == "complete"],
         }
 
@@ -333,7 +318,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         key = {"towns": "array_to_string(towns, ', ')"}.get(sort, sort)
         rows = store.query(f"{filtered} order by {key} {order} nulls last, site_name, site_id", params)
         spring = spring_window()
-        stats = store.query(STATS_SQL.format(sites=filtered), params + [spring["years"], spring["start"]])[0]
+        stats = store.query(STATS_SQL.format(sites=filtered), params + [spring["years"]])[0]
         breakdowns = store.query(BREAKDOWNS_SQL.format(sites=filtered), params)[0]
         return {"count": len(rows), "sites": rows, "stats": stats, "breakdowns": breakdowns}
 
@@ -380,9 +365,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # complete surviving report, plus the season in progress. Seasons that
         # are missing or cut short in the archive are left out, so every cell
         # is a fair comparison.
-        today = store.query(
-            f"select {SEASON_YEAR_SQL.format(d='current_date')} as year, {SEASON_SQL.format(d='current_date')} as season"
-        )[0]
+        today = store.query("select season_year as year, season from dim_date where date_day = current_date")[0]
         seasons = []
         for c in coverage:
             for name in ("spring", "fall"):
@@ -396,10 +379,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         heatmap = store.query(
             f"""
             with ev as (
-                select *,
-                    {SEASON_YEAR_SQL.format(d='stock_date')}::varchar
-                    || '-' || {SEASON_SQL.format(d='stock_date')} as season_key
-                from ({events})
+                select e.*, d.season_key
+                from ({events}) e
+                join dim_date d on d.date_day = e.stock_date
             ),
             shown as (select * from ev where season_key in (select unnest(?::varchar[]))),
             ranked as (
@@ -432,25 +414,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             params,
         )
 
-        # Season pace: stockings so far through each complete spring (see
-        # SPRING_SQL).
+        # Season pace: stockings so far through each complete spring.
         spring = spring_window()
         complete = spring["years"]
         pace = store.query(
             f"""
             with ev as ({events}),
             daily as (
-                select year(stock_date) as year, stock_date, count(distinct event_sk) as n
+                select d.season_year as year, ev.stock_date, count(distinct ev.event_sk) as n
                 from ev
-                where year(stock_date) in (select unnest(?::integer[]))
-                  and strftime(stock_date, '%m-%d') between ? and '06-30'
+                join dim_date d on d.date_day = ev.stock_date
+                where d.season = 'spring'
+                  and d.season_year in (select unnest(?::integer[]))
                 group by 1, 2
             )
             select year, list({{'date': strftime(stock_date, '%m-%d'), 'total': cumulative}} order by stock_date) as points
             from (select *, sum(n) over (partition by year order by stock_date) as cumulative from daily)
             group by year order by year
             """,
-            params + [complete, spring["start"]],
+            params + [complete],
         )
         return {
             "coverage": coverage,
