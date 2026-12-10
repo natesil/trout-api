@@ -6,10 +6,53 @@ Column types are enforced by dbt model contracts.
 | Table | Grain |
 |---|---|
 | [`fct_stocking_event`](#fct_stocking_event) | One row per site (site_id) per stocking date. |
-| [`dim_site`](#dim_site) | One row per site (stock_no) per version (valid_from). |
+| [`dim_site`](#dim_site) | One row per site (site_id) per version (valid_from). |
 | [`bridge_site_town`](#bridge_site_town) | One row per site version (site_sk) per town. |
 | [`dim_town`](#dim_town) | One row per town. |
 | [`dim_date`](#dim_date) | One row per day. |
+
+## How the tables join
+
+```mermaid
+erDiagram
+    fct_stocking_event {
+        varchar site_sk FK
+        varchar site_id FK
+        date stock_date FK
+        date first_seen_date FK
+    }
+    dim_site {
+        varchar site_sk PK
+        varchar site_id
+    }
+    bridge_site_town {
+        varchar site_sk FK
+        varchar town_sk FK
+    }
+    dim_town {
+        varchar town_sk PK
+    }
+    dim_date {
+        date date_day PK
+    }
+    dim_site ||--o{ fct_stocking_event : "site_sk"
+    dim_site ||..o{ fct_stocking_event : "site_id where is_current"
+    dim_date ||--o{ fct_stocking_event : "stock_date"
+    dim_date ||--o{ fct_stocking_event : "first_seen_date"
+    dim_site ||--o{ bridge_site_town : "site_sk"
+    dim_town ||--o{ bridge_site_town : "town_sk"
+```
+
+Facts point at a site version through `site_sk` (the site as it was) or at the site itself through `site_id` with `is_current` (the site as it is today).
+
+| From | To | Use it for |
+|---|---|---|
+| `fct_stocking_event.site_sk` | `dim_site.site_sk` | The site as it was when the date was first published (name, management type, towns then). |
+| `fct_stocking_event.site_id` | `dim_site.site_id` where `is_current` | The site as it is today. Without the is_current filter you get one row per version. |
+| `fct_stocking_event.stock_date` | `dim_date.date_day` | Calendar attributes of the stocking date (year, month, season). |
+| `fct_stocking_event.first_seen_date` | `dim_date.date_day` | Calendar attributes of the day the map first showed the date. |
+| `bridge_site_town.site_sk` | `dim_site.site_sk` | The towns of one site version. From the fact, go through its site_sk for the towns as they were. |
+| `bridge_site_town.town_sk` | `dim_town.town_sk` | Town name and county. |
 
 ## fct_stocking_event
 
@@ -46,7 +89,7 @@ Stocking events from two sources. The map: DEEP's stocking map shows only each s
 
 Stocking sites as type 2 slowly changing dimension. A new version starts whenever any attribute below changes between snapshots (name, towns, management, active flag, fish stamp rule, map link, ...). A site has one version until DEEP changes one of these, e.g. Macedonia Brook going from Wild Trout Management Area to Trout Park. For one row per site, filter is_current. Also includes waters found only in DEEP's season reports (site_source = 'report'), one version each, with the map-only attributes null.
 
-**Grain:** One row per site (stock_no) per version (valid_from).
+**Grain:** One row per site (site_id) per version (valid_from).
 
 | Column | Type | Description |
 |---|---|---|

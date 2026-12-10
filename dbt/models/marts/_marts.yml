@@ -19,6 +19,25 @@ models:
       contract: {enforced: true}
       meta:
         grain: One row per site (site_id) per stocking date.
+        # Join paths, rendered as the diagram and table in docs/data_dictionary.md.
+        joins:
+          - column: site_sk
+            to: dim_site
+            field: site_sk
+            use: The site as it was when the date was first published (name, management type, towns then).
+          - column: site_id
+            to: dim_site
+            field: site_id
+            filter: is_current
+            use: The site as it is today. Without the is_current filter you get one row per version.
+          - column: stock_date
+            to: dim_date
+            field: date_day
+            use: Calendar attributes of the stocking date (year, month, season).
+          - column: first_seen_date
+            to: dim_date
+            field: date_day
+            use: Calendar attributes of the day the map first showed the date.
     columns:
       - name: event_sk
         data_type: varchar
@@ -155,7 +174,7 @@ models:
     config:
       contract: {enforced: true}
       meta:
-        grain: One row per site (stock_no) per version (valid_from).
+        grain: One row per site (site_id) per version (valid_from).
     columns:
       - name: site_sk
         data_type: varchar
@@ -261,6 +280,15 @@ models:
       contract: {enforced: true}
       meta:
         grain: One row per site version (site_sk) per town.
+        joins:
+          - column: site_sk
+            to: dim_site
+            field: site_sk
+            use: The towns of one site version. From the fact, go through its site_sk for the towns as they were.
+          - column: town_sk
+            to: dim_town
+            field: town_sk
+            use: Town name and county.
     columns:
       - name: site_sk
         data_type: varchar
