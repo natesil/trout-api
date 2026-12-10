@@ -332,7 +332,10 @@ models:
         description: Historical county (one of eight, Census 2020).
 
   - name: dim_date
-    description: Calendar from the earliest stocking date to the latest snapshot.
+    description: >
+      Calendar from the earliest stocking date through the end of the year after
+      the latest snapshot, and the one place the stocking seasons are defined.
+      Join stock_date here for a stocking's season.
     config:
       contract: {enforced: true}
       meta:
@@ -366,5 +369,18 @@ models:
       - name: season
         data_type: varchar
         description: >
-          Stocking season: 'spring' (March to June), 'fall' (September to
-          November), otherwise 'off'.
+          Stocking season: 'spring' from the spring_start var (Feb 11) to June
+          30, otherwise 'fall'. Fall runs July 1 to Feb 10, so winter stockings
+          count with the fall season DEEP's fall/winter reports list them in.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [spring, fall]
+      - name: season_year
+        data_type: bigint
+        description: >
+          The year the season starts in. Jan 1 to Feb 10 belong to the previous
+          year's fall.
+      - name: season_key
+        data_type: varchar
+        description: season_year and season, e.g. "2025-fall".
