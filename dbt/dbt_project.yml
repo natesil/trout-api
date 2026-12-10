@@ -15,6 +15,10 @@ vars:
   # 2/3-2/5/2025 also appear in the winter report), and nothing in a report
   # marks where winter ends, so the date can't be derived.
   spring_start: "02-11"
+  # A season's reports are complete when the last surviving one is at least
+  # this late: spring by May 15, fall by Nov 15 (or a Jan/Feb winter report).
+  spring_complete_by: "05-15"
+  fall_complete_by: "11-15"
 
 models:
   trout:
