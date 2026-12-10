@@ -121,34 +121,19 @@ select
 # season's end (spring: May 15, fall: November 15), partial when its reports
 # stop earlier, and missing when no report survived.
 COVERAGE_SQL = """
-with reports as (
-    select source_file, any_value(as_of) as as_of from stg_pdf_stockings group by source_file
-),
-seasons as (
-    select
-        case when month(as_of) <= 2 then year(as_of) - 1 else year(as_of) end as year,
-        case when month(as_of) between 3 and 7 then 'spring' else 'fall' end as season,
-        max(as_of) as through
-    from reports group by 1, 2
-),
-years as (
-    select unnest(range((select min(year) from seasons), year(current_date) + 1)) as year
-),
-status as (
-    select y.year, v.season, s.through,
-        case
-            when s.through is null then 'missing'
-            when v.season = 'spring' and strftime(s.through, '%m-%d') >= '05-15' then 'complete'
-            when v.season = 'fall' and (month(s.through) <= 2 or strftime(s.through, '%m-%d') >= '11-15') then 'complete'
-            else 'partial'
-        end as status
-    from years y cross join (values ('spring'), ('fall')) v(season)
-    left join seasons s on s.year = y.year and s.season = v.season
+-- Each season's report coverage (from dim_date), from the first season with a
+-- surviving report through the current year.
+with seasons as (
+    select distinct season_year as year, season, season_coverage as status, season_reported_through as through
+    from dim_date
+    where season_year between
+        (select min(season_year) from dim_date where season_coverage <> 'missing')
+        and year(current_date)
 )
 select year,
     any_value({'status': status, 'through': through}) filter (where season = 'spring') as spring,
     any_value({'status': status, 'through': through}) filter (where season = 'fall') as fall
-from status group by year order by year
+from seasons group by year order by year
 """
 
 
