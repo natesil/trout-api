@@ -89,6 +89,18 @@ def test_rate_limit_returns_429_with_cors(tmp_path):
     assert client.get("/health").status_code == 503  # health is exempt, never 429
 
 
+def test_warehouse_has_its_own_rate_limit(tmp_path):
+    # Range reads of the warehouse file neither use up nor are blocked by the
+    # shared limit the dashboard's requests count against.
+    app = create_app(Settings(
+        local_raw_path=tmp_path, work_dir=tmp_path, rate_limit_per_ip=2, rate_limit_global=100,
+        warehouse_rate_limit_per_ip=3, warehouse_rate_limit_global=100,
+    ))
+    client = TestClient(app)
+    assert [client.get("/warehouse.duckdb").status_code for _ in range(4)] == [503, 503, 503, 429]
+    assert [client.get("/sites").status_code for _ in range(3)] == [503, 503, 429]
+
+
 def test_sites_search_matches_name_or_town(client):
     by_town = client.get("/sites", params={"q": "MANSFIELD"}).json()["sites"]
     assert by_town and all(
@@ -246,3 +258,41 @@ def test_recent_window_newest_first_or_fallback(client):
     # Same filters as /sites.
     lakes = client.get("/recent", params={"days": 365, "type": "lake"}).json()["sites"]
     assert lakes and all(s["site_type"] == "lake" for s in lakes)
+
+
+def test_warehouse_download(client, tmp_path):
+    resp = client.get("/warehouse.duckdb")
+    assert resp.status_code == 200
+    # Header: "DUCK" then the storage version; 64 is DuckDB 1.0's format, which
+    # every DuckDB from 1.0 on (and DuckDB-Wasm) can read.
+    assert resp.content[8:12] == b"DUCK"
+    assert int.from_bytes(resp.content[12:20], "little") == 64
+    path = tmp_path / "warehouse.duckdb"
+    path.write_bytes(resp.content)
+    con = duckdb.connect(str(path), read_only=True)
+    schemas = {r[0] for r in con.execute("select distinct schema_name from duckdb_tables()").fetchall()}
+    assert schemas == {"main", "staging", "intermediate", "seeds"}
+    # The marts are in main, so they need no prefix.
+    events = con.execute("select count(distinct event_sk) from fct_stocking_event").fetchone()[0]
+    assert events == client.get("/meta").json()["event_count"]
+    assert con.execute("select count(*) from seeds.pdf_site_crosswalk").fetchone()[0] > 400
+
+
+def test_warehouse_supports_head_and_ranges(client):
+    # DuckDB's httpfs reads a remote file with a HEAD, then range requests.
+    assert client.head("/warehouse.duckdb").status_code == 200
+    part = client.get("/warehouse.duckdb", headers={"Range": "bytes=0-99"})
+    assert part.status_code == 206 and len(part.content) == 100
+
+
+def test_warehouse_ranges_work_cross_origin(client):
+    # A browser on the site sends a CORS preflight for the Range header, then
+    # needs to read Content-Range from the response.
+    pre = client.options(
+        "/warehouse.duckdb",
+        headers={"Origin": "https://nathansilverman.com", "Access-Control-Request-Method": "GET",
+                 "Access-Control-Request-Headers": "range"},
+    )
+    assert pre.status_code == 200 and "range" in pre.headers["access-control-allow-headers"].lower()
+    part = client.get("/warehouse.duckdb", headers={"Origin": "https://nathansilverman.com", "Range": "bytes=0-99"})
+    assert "content-range" in part.headers["access-control-expose-headers"].lower()

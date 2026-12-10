@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from .config import Settings
 from .ratelimit import RateLimiter, RateLimitMiddleware
@@ -234,8 +234,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         RateLimitMiddleware,
         limiter=RateLimiter(settings.rate_limit_per_ip, settings.rate_limit_global),
         exempt=frozenset({"/health"}),
+        by_path={
+            "/warehouse.duckdb": RateLimiter(settings.warehouse_rate_limit_per_ip, settings.warehouse_rate_limit_global),
+        },
     )
-    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET"])
+    # Range / Content-Range let DuckDB-Wasm in a browser read only the parts of
+    # /warehouse.duckdb a query needs.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_methods=["GET", "HEAD"],
+        allow_headers=["Range"],
+        expose_headers=["Content-Range", "Accept-Ranges", "Content-Length"],
+    )
 
     def cached(response: Response) -> None:
         response.headers["Cache-Control"] = f"public, max-age={settings.cache_max_age}"
@@ -264,12 +275,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def meta(response: Response) -> dict[str, Any]:
         require_data()
         cached(response)
+        # Pipeline stats (snapshots taken, reports recovered) are the one thing
+        # the API reads from staging; everything else comes from the marts.
         stats = store.query(
             """
             select
-                (select min(snapshot_date) from stg_snapshots) as first_snapshot,
-                (select max(snapshot_date) from stg_snapshots) as latest_snapshot,
-                (select count(distinct snapshot_date) from stg_snapshots) as snapshot_count,
+                (select min(snapshot_date) from staging.stg_snapshots) as first_snapshot,
+                (select max(snapshot_date) from staging.stg_snapshots) as latest_snapshot,
+                (select count(distinct snapshot_date) from staging.stg_snapshots) as snapshot_count,
                 (select count(distinct site_id) from dim_site where is_current and is_listed) as site_count,
                 (select count(distinct site_id) from dim_site where site_source = 'report') as report_only_site_count,
                 (select count(distinct event_sk) from fct_stocking_event) as event_count,
@@ -280,11 +293,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 -- stocking, begin.
                 (select min(stock_date) from fct_stocking_event) as earliest_stock_date,
                 (select min(stock_date) from fct_stocking_event where in_report) as reports_start,
-                (select count(distinct source_file) from stg_pdf_stockings) as report_count
+                (select count(distinct source_file) from staging.stg_pdf_stockings) as report_count
             """
         )[0]
         build = store.current
         return {**stats, "data_commit": build.commit, "built_at": build.built_at, **ATTRIBUTION}
+
+    # GET and HEAD: DuckDB's httpfs sends a HEAD before reading a remote file.
+    @app.api_route("/warehouse.duckdb", methods=["GET", "HEAD"], response_class=FileResponse)
+    def warehouse() -> FileResponse:
+        """The whole warehouse as one DuckDB file, rebuilt with the data.
+
+        The consumption tables (the marts) are in `main`; `staging`,
+        `intermediate` and `seeds` hold everything upstream. Written in DuckDB's
+        v1.0 storage format, so any DuckDB from 1.0 on can open it:
+
+            ATTACH 'https://trout-api.nathansilverman.com/warehouse.duckdb' AS trout (READ_ONLY);
+            SELECT * FROM trout.fct_stocking_event LIMIT 10;
+        """
+        require_data()
+        return FileResponse(
+            store.current.export_path,
+            media_type="application/octet-stream",
+            headers={"Cache-Control": f"public, max-age={settings.cache_max_age}"},
+        )
 
     @app.get("/sites")
     def sites(

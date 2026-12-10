@@ -55,6 +55,7 @@ seed, `dbt/seeds/pdf_site_crosswalk.csv`.
 | `GET /history` | chart data: report `coverage` by season, a `heatmap` of the most-stocked sites by complete season, a 12-month `timeline` of the busiest sites, and spring `pace` (stockings so far, Feb 11 to Jun 30). Site filters\* |
 | `GET /events` | stocking events. Filters: `since`, `until`, `type`, `county`, `basin`, `include_baseline`, `source` (`map` or `report`) |
 | `GET /meta` | snapshot coverage, counts, data commit, attribution |
+| `GET /warehouse.duckdb` | the whole warehouse as one DuckDB file (marts in `main`; `staging`, `intermediate` and `seeds` in their own schemas), in DuckDB's v1.0 storage format. Attach it from any DuckDB 1.0+: `ATTACH 'https://trout-api.nathansilverman.com/warehouse.duckdb' AS trout (READ_ONLY);`. Supports range requests, so DuckDB reads only what a query needs; has its own rate limit |
 | `GET /health` | 200 once data is loaded, 503 before |
 | `GET /docs` | OpenAPI docs |
 
@@ -71,7 +72,7 @@ WORK_DIR=/tmp/trout .venv/bin/uvicorn app.main:app  # pulls live data from GitHu
 ```
 
 Configuration (all optional): `DATA_REPO`, `DATA_BRANCH`, `LOCAL_RAW_PATH`, `REFRESH_SECONDS`,
-`RATE_LIMIT_PER_IP`, `RATE_LIMIT_GLOBAL`, `CACHE_MAX_AGE`, `CORS_ORIGINS`, `WORK_DIR`.
+`RATE_LIMIT_PER_IP`, `RATE_LIMIT_GLOBAL`, `WAREHOUSE_RATE_LIMIT_PER_IP`, `WAREHOUSE_RATE_LIMIT_GLOBAL`, `CACHE_MAX_AGE`, `CORS_ORIGINS`, `WORK_DIR`.
 
 ## Deploy
 

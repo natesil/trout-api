@@ -1,5 +1,9 @@
 """Fixed-window rate limits: per client IP, plus one global cap across all clients.
 
+A path can get its own limiter instead of the shared one, so traffic to it never
+uses up the shared budget (the warehouse file, which DuckDB reads in many small
+range requests).
+
 Counts live in memory and reset each window, so memory stays bounded by the number
 of distinct IPs seen in one minute. Fine for a single instance.
 """
@@ -46,10 +50,17 @@ class RateLimiter:
 
 
 class RateLimitMiddleware:
-    def __init__(self, app: ASGIApp, limiter: RateLimiter, exempt: frozenset[str] = frozenset()) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        limiter: RateLimiter,
+        exempt: frozenset[str] = frozenset(),
+        by_path: dict[str, RateLimiter] | None = None,
+    ) -> None:
         self.app = app
         self.limiter = limiter
         self.exempt = exempt
+        self.by_path = by_path or {}
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["path"] in self.exempt or scope["method"] == "OPTIONS":
@@ -57,7 +68,7 @@ class RateLimitMiddleware:
             return
         request = Request(scope)
         ip = request.client.host if request.client else "unknown"
-        retry_after = self.limiter.hit(ip)
+        retry_after = self.by_path.get(scope["path"], self.limiter).hit(ip)
         if retry_after is None:
             await self.app(scope, receive, send)
             return
