@@ -121,19 +121,32 @@ select
 # season's end (spring: May 15, fall: November 15), partial when its reports
 # stop earlier, and missing when no report survived.
 COVERAGE_SQL = """
--- Each season's report coverage (from dim_date), from the first season with a
--- surviving report through the current year.
+-- Each season's report coverage (from dim_date), for every year from the first
+-- season with a surviving report through the current year. The years come from
+-- the date, not dim_date, so a season dim_date doesn't reach yet still lists as
+-- missing.
 with seasons as (
-    select distinct season_year as year, season, season_coverage as status, season_reported_through as through
+    select distinct season_year, season, season_coverage, season_reported_through
     from dim_date
-    where season_year between
-        (select min(season_year) from dim_date where season_coverage <> 'missing')
-        and year(current_date)
+),
+years as (
+    select unnest(range(
+        (select min(season_year) from seasons where season_coverage <> 'missing'),
+        year(current_date) + 1
+    )) as year
+),
+status as (
+    select y.year, v.season,
+        coalesce(s.season_coverage, 'missing') as status,
+        s.season_reported_through as through
+    from years y
+    cross join (values ('spring'), ('fall')) v(season)
+    left join seasons s on s.season_year = y.year and s.season = v.season
 )
 select year,
     any_value({'status': status, 'through': through}) filter (where season = 'spring') as spring,
     any_value({'status': status, 'through': through}) filter (where season = 'fall') as fall
-from seasons group by year order by year
+from status group by year order by year
 """
 
 
@@ -350,7 +363,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # complete surviving report, plus the season in progress. Seasons that
         # are missing or cut short in the archive are left out, so every cell
         # is a fair comparison.
-        today = store.query("select season_year as year, season from dim_date where date_day = current_date")[0]
+        # dim_date runs a year past the latest snapshot; if today is beyond it,
+        # use its last day rather than fail.
+        today = store.query(
+            "select season_year as year, season from dim_date"
+            " where date_day = least(current_date, (select max(date_day) from dim_date))"
+        )[0]
         seasons = []
         for c in coverage:
             for name in ("spring", "fall"):
