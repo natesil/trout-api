@@ -33,6 +33,15 @@ seeds:
     watershed_basins:
       +column_types: {code: varchar, basin: varchar}
     # One-off backfill from DEEP's season report PDFs (scripts/build_pdf_seeds.py).
+    # Every Wayback capture of the report PDF (scripts/build_wayback_seed.py).
+    wayback_captures:
+      +column_types:
+        wayback_timestamp: varchar
+        original_url: varchar
+        wayback_digest: varchar
+        archived_length: bigint
+        report_file: varchar
+        pdf_sha256: varchar
     pdf_report_rows:
       +column_types:
         source_file: varchar
