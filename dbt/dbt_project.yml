@@ -20,12 +20,19 @@ vars:
   spring_complete_by: "05-15"
   fall_complete_by: "11-15"
 
+# Schemas: the marts (the consumption layer the API reads) stay in main;
+# everything upstream gets its own schema (see macros/generate_schema_name.sql).
 models:
   trout:
     +materialized: table
+    staging:
+      +schema: staging
+    intermediate:
+      +schema: intermediate
 
 seeds:
   trout:
+    +schema: seeds
     ct_towns:
       +column_types: {town_name: varchar, county: varchar}
     town_aliases:

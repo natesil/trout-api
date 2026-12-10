@@ -23,6 +23,10 @@ class Settings:
     retry_seconds: int = field(default_factory=lambda: _env_int("RETRY_SECONDS", 60))
     rate_limit_per_ip: int = field(default_factory=lambda: _env_int("RATE_LIMIT_PER_IP", 30))
     rate_limit_global: int = field(default_factory=lambda: _env_int("RATE_LIMIT_GLOBAL", 100))
+    # /warehouse.duckdb has its own, higher limits: one browser query can make
+    # several range requests, and they mustn't use up the API's shared budget.
+    warehouse_rate_limit_per_ip: int = field(default_factory=lambda: _env_int("WAREHOUSE_RATE_LIMIT_PER_IP", 300))
+    warehouse_rate_limit_global: int = field(default_factory=lambda: _env_int("WAREHOUSE_RATE_LIMIT_GLOBAL", 1000))
     cache_max_age: int = field(default_factory=lambda: _env_int("CACHE_MAX_AGE", 3600))
     cors_origins: tuple[str, ...] = field(
         default_factory=lambda: tuple(o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip())

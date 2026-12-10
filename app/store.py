@@ -1,8 +1,9 @@
 """Builds the warehouse with dbt and holds the DuckDB connection the API reads from.
 
 A build downloads the raw snapshots, runs `dbt build` in a subprocess (so dbt's
-memory is released when it exits), then swaps the new database in. Requests in
-flight keep reading the old one; a failed build leaves the old one serving.
+memory is released when it exits), writes a downloadable copy of the database,
+then swaps the new database in. Requests in flight keep reading the old one; a
+failed build leaves the old one serving.
 """
 
 from __future__ import annotations
@@ -27,6 +28,24 @@ from .config import Settings
 log = logging.getLogger("trout.store")
 DBT_DIR = Path(__file__).resolve().parent.parent / "dbt"
 
+# The downloadable copy is written in DuckDB's v1.0 storage format, so any
+# DuckDB from 1.0 on can open it, including DuckDB-Wasm in the browser (which
+# trails the Python release). The API's own file is in the newer 2.x format.
+EXPORT_NAME = "warehouse.duckdb"
+EXPORT_STORAGE_VERSION = "v1.0.0"
+
+
+def export_warehouse(db_path: Path, out_path: Path) -> None:
+    """Copy every schema and table in db_path to out_path in the older storage format."""
+    con = duckdb.connect()
+    try:
+        con.execute(f"attach '{db_path}' as src (read_only)")
+        con.execute(f"attach '{out_path}' as out (storage_version '{EXPORT_STORAGE_VERSION}')")
+        con.execute("copy from database src to out")
+        con.execute("detach out")
+    finally:
+        con.close()
+
 
 @dataclass(frozen=True)
 class Build:
@@ -34,6 +53,10 @@ class Build:
     built_at: datetime
     directory: Path
     conn: duckdb.DuckDBPyConnection
+
+    @property
+    def export_path(self) -> Path:
+        return self.directory / EXPORT_NAME
 
 
 class Store:
@@ -115,6 +138,7 @@ class Store:
 
             if not self.settings.local_raw_path:
                 shutil.rmtree(raw, ignore_errors=True)  # the database has everything now
+            export_warehouse(db_path, directory / EXPORT_NAME)
             conn = duckdb.connect(str(db_path), read_only=True)
             log.info("built %s in %.1fs", commit[:12], time.monotonic() - started)
             return Build(commit, datetime.now(timezone.utc), directory, conn)
