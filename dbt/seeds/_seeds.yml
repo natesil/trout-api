@@ -38,3 +38,21 @@ seeds:
           - accepted_values:
               arguments:
                 values: [stream, lake]
+
+  - name: wayback_captures
+    description: >
+      Every Wayback Machine capture of DEEP's report PDF that was requested, from
+      the download manifest (scripts/build_wayback_seed.py). report_file is the
+      saved PDF, empty when the capture wasn't a PDF.
+    columns:
+      - name: wayback_timestamp
+        data_tests: [not_null]
+      - name: original_url
+        data_tests: [not_null]
+      - name: wayback_digest
+        description: >
+          Wayback's base32 SHA-1 of the bytes as archived. Some captures were
+          archived gzip-compressed, so this can differ from the PDF's own hash.
+        data_tests: [unique, not_null]
+      - name: pdf_sha256
+        description: SHA-256 of the saved PDF, to check a re-downloaded copy against.

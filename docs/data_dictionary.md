@@ -8,6 +8,7 @@ Column types are enforced by dbt model contracts.
 | [`fct_stocking_event`](#fct_stocking_event) | One row per site (site_id) per stocking date. |
 | [`dim_site`](#dim_site) | One row per site (site_id) per version (valid_from). |
 | [`bridge_site_town`](#bridge_site_town) | One row per site version (site_sk) per town. |
+| [`dim_report`](#dim_report) | One row per report PDF (report_file). |
 | [`dim_town`](#dim_town) | One row per town. |
 | [`dim_date`](#dim_date) | One row per day. |
 
@@ -20,6 +21,7 @@ erDiagram
         varchar site_id FK
         date stock_date FK
         date first_seen_date FK
+        varchar report_file FK
     }
     dim_site {
         varchar site_sk PK
@@ -28,6 +30,9 @@ erDiagram
     bridge_site_town {
         varchar site_sk FK
         varchar town_sk FK
+    }
+    dim_report {
+        varchar report_file PK
     }
     dim_town {
         varchar town_sk PK
@@ -39,6 +44,7 @@ erDiagram
     dim_site ||..o{ fct_stocking_event : "site_id where is_current"
     dim_date ||--o{ fct_stocking_event : "stock_date"
     dim_date ||--o{ fct_stocking_event : "first_seen_date"
+    dim_report ||--o{ fct_stocking_event : "report_file"
     dim_site ||--o{ bridge_site_town : "site_sk"
     dim_town ||--o{ bridge_site_town : "town_sk"
 ```
@@ -51,6 +57,7 @@ Facts point at a site version through `site_sk` (the site as it was) or at the s
 | `fct_stocking_event.site_id` | `dim_site.site_id` where `is_current` | The site as it is today. Without the is_current filter you get one row per version. |
 | `fct_stocking_event.stock_date` | `dim_date.date_day` | Calendar attributes of the stocking date (year, month, season). |
 | `fct_stocking_event.first_seen_date` | `dim_date.date_day` | Calendar attributes of the day the map first showed the date. |
+| `fct_stocking_event.report_file` | `dim_report.report_file` | The season report PDF a date was first printed in, and its archived copy on the Wayback Machine. |
 | `bridge_site_town.site_sk` | `dim_site.site_sk` | The towns of one site version. From the fact, go through its site_sk for the towns as they were. |
 | `bridge_site_town.town_sk` | `dim_town.town_sk` | Town name and county. |
 
@@ -75,7 +82,7 @@ Stocking events from two sources. The map: DEEP's stocking map shows only each s
 | `is_baseline` | `boolean` | True when the date was already on the map in the first snapshot that showed the site: its starting state, not a change the pipeline saw happen. False for report-only events. |
 | `is_possible_correction` | `boolean` | Map events only: true when the date is earlier than the map's previous date for the site, or within 3 days of it, which usually means DEEP fixed a typo rather than stocked again. |
 | `first_reported_as_of` | `date` | "As of" date of the earliest report that printed this date. Null when not in_report. |
-| `report_file` | `varchar` | That report's file name: the Wayback Machine capture timestamp plus .pdf. Null when not in_report. |
+| `report_file` | `varchar` | That report's file name: the Wayback Machine capture timestamp plus .pdf. Null when not in_report. dim_report has its archived copy. |
 | `report_page` | `integer` | Page of that report where the date was printed. |
 | `report_site_name` | `varchar` | The site's name as that report printed it, e.g. "Quinebaug River" for a row covering several map sites. |
 | `report_towns` | `varchar` | The towns as that report printed them. |
@@ -127,6 +134,24 @@ Links site versions to towns. Many sites span several towns, so filter or group 
 | `site_sk` | `varchar` | Site version (dim_site). |
 | `town_sk` | `varchar` | Town (dim_town). |
 | `town_order` | `bigint` | Position of the town in DEEP's town list, starting at 1. |
+
+## dim_report
+
+DEEP's season report PDFs recovered from the Wayback Machine: when each was archived, where to get the archived copy, and whether it had stocking tables to parse (early reports were prose only).
+
+**Grain:** One row per report PDF (report_file).
+
+| Column | Type | Description |
+|---|---|---|
+| `report_file` | `varchar` | The saved PDF's name, its Wayback capture timestamp plus .pdf. |
+| `as_of` | `date` | The report's "as of" date. Null when it had no stocking tables. |
+| `has_table_data` | `boolean` | True when the report had stocking tables that were parsed into pdf_report_rows. |
+| `parsed_rows` | `bigint` | Table rows parsed from the report (each stocking is printed twice, by waterbody and by town). |
+| `captured_at` | `timestamp` | When the Wayback Machine archived it (the earliest capture, if more than one). |
+| `wayback_url` | `varchar` | The archived PDF on the Wayback Machine, as originally served. |
+| `original_url` | `varchar` | Where DEEP published it when it was archived. |
+| `pdf_sha256` | `varchar` | SHA-256 of the PDF, to confirm a downloaded copy is the one that was parsed. |
+| `capture_count` | `bigint` | Wayback captures of this same PDF (2 when it was archived under two URL variants). |
 
 ## dim_town
 

@@ -38,6 +38,10 @@ models:
             to: dim_date
             field: date_day
             use: Calendar attributes of the day the map first showed the date.
+          - column: report_file
+            to: dim_report
+            field: report_file
+            use: The season report PDF a date was first printed in, and its archived copy on the Wayback Machine.
     columns:
       - name: event_sk
         data_type: varchar
@@ -118,7 +122,12 @@ models:
         data_type: varchar
         description: >
           That report's file name: the Wayback Machine capture timestamp plus
-          .pdf. Null when not in_report.
+          .pdf. Null when not in_report. dim_report has its archived copy.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_report')
+                field: report_file
       - name: report_page
         data_type: integer
         description: Page of that report where the date was printed.
@@ -311,6 +320,45 @@ models:
       - name: town_order
         data_type: bigint
         description: Position of the town in DEEP's town list, starting at 1.
+
+  - name: dim_report
+    description: >
+      DEEP's season report PDFs recovered from the Wayback Machine: when each was
+      archived, where to get the archived copy, and whether it had stocking
+      tables to parse (early reports were prose only).
+    config:
+      contract: {enforced: true}
+      meta:
+        grain: One row per report PDF (report_file).
+    columns:
+      - name: report_file
+        data_type: varchar
+        description: The saved PDF's name, its Wayback capture timestamp plus .pdf.
+        data_tests: [unique, not_null]
+      - name: as_of
+        data_type: date
+        description: The report's "as of" date. Null when it had no stocking tables.
+      - name: has_table_data
+        data_type: boolean
+        description: True when the report had stocking tables that were parsed into pdf_report_rows.
+      - name: parsed_rows
+        data_type: bigint
+        description: Table rows parsed from the report (each stocking is printed twice, by waterbody and by town).
+      - name: captured_at
+        data_type: timestamp
+        description: When the Wayback Machine archived it (the earliest capture, if more than one).
+      - name: wayback_url
+        data_type: varchar
+        description: The archived PDF on the Wayback Machine, as originally served.
+      - name: original_url
+        data_type: varchar
+        description: Where DEEP published it when it was archived.
+      - name: pdf_sha256
+        data_type: varchar
+        description: SHA-256 of the PDF, to confirm a downloaded copy is the one that was parsed.
+      - name: capture_count
+        data_type: bigint
+        description: Wayback captures of this same PDF (2 when it was archived under two URL variants).
 
   - name: dim_town
     description: Connecticut's 169 towns. DEEP's spelling variants and village names are resolved to these.

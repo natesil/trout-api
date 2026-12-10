@@ -47,3 +47,11 @@ models:
         data_tests: [not_null]
       - name: date_text
         data_tests: [not_null]
+
+  - name: stg_wayback_captures
+    description: One row per Wayback Machine capture of DEEP's report PDF that was requested, with its archive URL.
+    columns:
+      - name: wayback_url
+        data_tests: [unique, not_null]
+      - name: captured_at
+        data_tests: [not_null]
